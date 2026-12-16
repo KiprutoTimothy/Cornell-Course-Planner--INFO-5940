@@ -435,5 +435,110 @@
 **User Input**: "great do that to complete tasks"
 **AI Response**: "Completed U1 implementation and verification. Added C1 Settings, C2-C8 catalog components, roster and index scripts, 30-course fixture snapshot, unit/property tests, and the implementation summary. Results: 298 tests passed, Ruff passed, strict mypy passed, and U1 catalog/config coverage was 91%."
 **Context**: Code Generation U1, Part 2 complete; awaiting code review approval
+## Session Start (Revanth) - U4 Agent and Services
+**Timestamp**: 2026-12-16T17:52:30Z
+**User Input**: "I need you to pull this repository branch - https://github.com/KiprutoTimothy/Cornell-Course-Planner--INFO-5940
+
+next we wil need to check - Open units-of-work.md and you'll find details there , we need to do our part of the work"
+**AI Response**: "Cloned main (290bfa7). Read unit-of-work.md: Revanth owns U4 Agent and Services (C21 to C27 except ExportService), Unit 0 model spike, contracts step, shared resilience module, and the technical-environment.md updates. Asked scope, Ollama, and git questions."
+**Context**: CONSTRUCTION - session start for U4
+
+---
+
+## U4 Scope Decisions
+**Timestamp**: 2026-12-16T17:52:30Z
+**User Input**: "Scope: Full AI-DLC U4. Ollama: Install now. Git: Directly on main." Then: "Do not interfere with others work just work on my part"
+**AI Response**: "Started Ollama install and qwen3:8b pull for the Unit 0 spike. Scope limited to Revanth-owned items: agent module, resilience module, Unit 0 spike, Revanth's doc open items. No changes to catalog (U1), prereq (U2), planner (U3), web/evaluation (U5), or README. Shared workflow files (audit.md, aidlc-state.md) are only appended to or changed on U4 lines."
+**Context**: CONSTRUCTION - U4 scope
+
+---
+
+## Functional Design (U4 Agent and Services) - Plan and Questions Created
+**Timestamp**: 2026-12-16T17:52:30Z
+**User Input**: (none - plan generation)
+**AI Response**: "Created aidlc-docs/construction/plans/u4-agent-functional-design-plan.md with Steps 1 to 4 done and 19 questions (ports for U1/U2, vague goals, follow-up rounds, reviewed careers, covered rule, skill limits, comparison, LLM role in first plan, explanations, conflict relax, revision agent build, explicit profile change, proposals per message, start over, ingestion parses, SessionState ownership, failure rollback, PBT scope, spike order). Waiting for answers."
+**Context**: CONSTRUCTION - Functional Design U4, Step 5 (awaiting answers)
+
+---
+
+## Unit 0 Model Spike - Result
+**Timestamp**: 2026-12-16T21:11:02Z
+**User Input**: "continue"
+**AI Response**: "Ran the Unit 0 spike (script kept outside the repo) on Apple M4 16 GB, Ollama 0.40.22, qwen3:8b, thinking off, warm model, /v1 endpoint, 20 runs each. Structured output (skill map, 6 to 12 skills): median 33.0 s, p90 44.0 s, max 47.4 s, 20/20 valid. Tool call: median 3.9 s, p90 4.3 s, max 5.8 s, 20/20 valid. Decision rule: 3 structured first-plan calls is about 99 s, over the 90 s budget (NFR-1.1), so it triggers; U4 Functional Design moves more steps into deterministic code and keeps structured outputs short. Recorded in u4-agent-functional-design-plan.md (Spike Result section). Replaces the provisional budget (TSD-5)."
+**Context**: CONSTRUCTION - Unit 0 spike complete; U4 Functional Design Step 5 (awaiting answers)
+
+---
+
+## Functional Design (U4) - Answers Received, Follow-ups Created
+**Timestamp**: 2026-12-16T21:18:47Z
+**User Input**: "I have made changes to the U4 file check it. what to do after that . dont do the later parts but just tell me the next steps" Then: "where are the follow up questions?"
+**AI Response**: "Read answers Q1 to Q19 in u4-agent-functional-design-plan.md (Q1 A, Q2 A, Q3 B with note, Q4 C, Q5 A, Q6 A, Q7 A, Q8 A, Q9 B, Q10 A, Q11 A, Q12 A, Q13 B, Q14 C, Q15 A, Q16 A, Q17 A, Q18 A, Q19 A). Three need follow-up: Q3 (B is unbounded, the note asks for determinism), Q4 (C depends on U5's evaluation profiles, not yet available), Q8 plus Q9 (together over the 90 s budget given the spike). Created u4-agent-functional-design-clarification-questions.md with F1 to F3."
+**Context**: CONSTRUCTION - Functional Design U4, Step 5 (awaiting follow-up answers)
+
+---
+
+## Functional Design (U4) - Follow-ups Answered, Artifacts Generated
+**Timestamp**: 2026-12-16T21:23:52Z
+**User Input**: "i have written the follow up questions"
+**AI Response**: "Read F1 A (LLM follow-ups capped at 3 rounds), F2 A (6 starting reviewed careers, aligned with U5's list later), F3 A (code picks courses, LLM assigns terms only; one batched explanation call). No ambiguity left. Generated aidlc-docs/construction/u4-agent/functional-design/domain-entities.md, business-rules.md, business-logic-model.md (interface refinements R1 to R7, graph with text alternative, properties P-C22-1 to P-RES-3, extension compliance). Plan Steps 5 to 7 marked done. Presented completion message: Request Changes or Continue to Next Stage."
+**Context**: CONSTRUCTION - Functional Design U4, Step 8 (awaiting approval)
+
+---
+
+## Functional Design (U4) - Approval Received
+**Timestamp**: 2026-12-16T21:24:56Z
+**AI Prompt**: "Request Changes or Continue to Next Stage (Code Generation U4)?"
+**User Input**: "review completed , proceed"
+**AI Response**: "Recorded Revanth's approval of U4 Functional Design. Marked U4 Functional Design complete in aidlc-state.md. Starting Code Generation U4, Part 1 (planning)."
+**Context**: CONSTRUCTION - Functional Design U4 APPROVED
+
+---
+
+## Code Generation (U4) - Plan Created, Approval Prompt
+**Timestamp**: 2026-12-16T21:26:05Z
+**User Input**: (none - plan generation)
+**AI Response**: "Created aidlc-docs/construction/plans/u4-agent-code-generation-plan.md: 20 steps (dependencies; resilience module and tests; agent errors, config port, ports, models; C22, C21, C23 with reviewed-careers JSON and draft command, C24, C25, C26, C27; exports; fakes; example, property, integration, and llm smoke tests; local check; code summary). Boundaries: no changes to catalog, prereq, planner, web, evaluation, config.py, tests/support, README. One decision needed: Question 1 (Settings belong to U1; recommended A, a U4 AgentConfig port). Approval prompt: answer Question 1 and approve the plan."
+**Context**: CONSTRUCTION - Code Generation U4, Part 1 Step 6 (awaiting Question 1 and plan approval)
+
+---
+
+## Code Generation (U4) - Question 1 Answered
+**Timestamp**: 2026-12-16T21:28:01Z
+**User Input**: "A"
+**AI Response**: "Recorded Question 1: A (U4 AgentConfig port; config.py stays with U1). Asked for explicit approval of the whole plan before Part 2."
+**Context**: CONSTRUCTION - Code Generation U4, Part 1 Step 7 (awaiting plan approval)
+
+---
+
+## Code Generation (U4) - Plan Approved
+**Timestamp**: 2026-12-16T21:28:30Z
+**User Input**: "approve"
+**AI Response**: "Recorded approval of u4-agent-code-generation-plan.md (Part 1 complete). Starting Part 2 at Step 1."
+**Context**: CONSTRUCTION - Code Generation U4, Part 1 complete; Part 2 starting
+
+---
+
+## Code Generation (U4) - Design Change to BR-PLN-4
+**Timestamp**: 2026-12-16T21:50:04Z
+**User Input**: "what happened now?" Then: "fix it then"
+**AI Response**: "Reported progress (Steps 1 to 14, 17, 18 done; 15 and 16 in progress) and two findings from testing the first-plan flow: (1) pick_courses did not include corequisites, so INFO 2950 was picked without STSCI 2150 and the plan ended in a conflict; (2) picking stopped at the sum of credit minimums, leaving the Fixer no slack, so terms fell under the minimum. On Revanth's instruction, changed pick_courses (src/course_planner/agent/graph.py): bundles now include untaken corequisites, and picking stops at the middle of the credit range summed over placeable terms. Updated BR-PLN-4 in construction/u4-agent/functional-design/business-rules.md with a change note. Result on the 3 test scenarios: 3 valid plans (before: 1 valid, 2 conflicts). Journey test edited (Maya's chat edit now adds INFO 1998, since STSCI 2150 is now picked as a corequisite); 2 of 2 pass."
+**Context**: CONSTRUCTION - Code Generation U4, Part 2 (design change during generation)
+
+---
+
+## Code Generation (U4) - Generation Complete, Approval Prompt
+**Timestamp**: 2026-12-16T21:56:58Z
+**User Input**: "Let me know once subagent is done"
+**AI Response**: "All 20 plan steps done. Test subagent finished (187 agent unit and property tests); it found a real bug in prompt_library.escape (runs of 4+ '<' left a delimiter), fixed by repeating the escape until none is left; xfail marks removed. Step 19: ruff and mypy strict pass; pytest (ci profile) 340 passed; coverage 97% total; pytest -m llm 3 passed against local qwen3:8b. Code summary at aidlc-docs/construction/u4-agent/code/code-summary.md (differences R8 to R15, swap-in steps, open item: review the 6 PENDING REVIEW career mappings). Nothing committed. Presented completion message: Request Changes or Continue to Next Stage."
+**Context**: CONSTRUCTION - Code Generation U4, Part 2 complete; awaiting approval (Step 15)
+
+---
+
+## Code Generation (U4) - Approval Received
+**Timestamp**: 2026-12-16T21:59:08Z
+**AI Prompt**: "Request Changes or Continue to Next Stage?" then "Should I record your approval and commit now?"
+**User Input**: "approve the code, commit and push it with appropriate message."
+**AI Response**: "Recorded Revanth's approval of U4 Code Generation (code-generation.md Step 16). Marked U4 Code Generation complete in aidlc-state.md. Committed U4 work to main and pushed on Revanth's instruction."
+**Context**: CONSTRUCTION - Code Generation U4 APPROVED
 
 ---

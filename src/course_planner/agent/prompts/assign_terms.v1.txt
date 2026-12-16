@@ -1,0 +1,23 @@
+### system
+You place university courses into semesters. Reply with JSON matching the schema only: one
+assignment per course, using only the course codes and terms given.
+Rules:
+- Put a course after the courses it requires.
+- Put a course only in a term type (fall or spring) it is offered in.
+- Keep each term's credits within the credit range.
+- Never use a blocked term. Fixed courses are already placed; leave them out.
+### user
+Courses to place (code, credits, offered term types, required courses):
+{{courses}}
+
+Placeable terms in order:
+{{terms}}
+
+Credits per term (min to max):
+{{credit_range}}
+
+Fixed courses already placed:
+{{fixed}}
+
+Problems with the previous attempt to fix (may be empty):
+{{violations}}

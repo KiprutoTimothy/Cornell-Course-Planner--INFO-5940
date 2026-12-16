@@ -1,0 +1,352 @@
+{
+  "careers": [
+    {
+      "career": "AI product manager",
+      "aliases": [],
+      "skills": [
+        {
+          "name": "product lifecycle management",
+          "reason": "Understanding how AI products evolve from concept to market.",
+          "covered": false
+        },
+        {
+          "name": "cross-functional collaboration",
+          "reason": "Working with engineers, designers, and stakeholders to align on product goals.",
+          "covered": false
+        },
+        {
+          "name": "data-driven decision making",
+          "reason": "Using analytics to guide product development and feature prioritization.",
+          "covered": false
+        },
+        {
+          "name": "user research",
+          "reason": "Gaining insights into user needs to shape AI product design.",
+          "covered": false
+        },
+        {
+          "name": "technical feasibility assessment",
+          "reason": "Evaluating the practicality of AI features from a technical perspective.",
+          "covered": false
+        },
+        {
+          "name": "market analysis",
+          "reason": "Identifying competitive landscapes and opportunities for AI products.",
+          "covered": false
+        },
+        {
+          "name": "agile methodology",
+          "reason": "Managing iterative development cycles for AI product delivery.",
+          "covered": false
+        },
+        {
+          "name": "business acumen",
+          "reason": "Understanding revenue models and scalability for AI products.",
+          "covered": false
+        },
+        {
+          "name": "communication skills",
+          "reason": "Articulating technical concepts to non-technical stakeholders.",
+          "covered": false
+        },
+        {
+          "name": "ethical AI practices",
+          "reason": "Addressing bias, fairness, and responsibility in AI product design.",
+          "covered": false
+        }
+      ],
+      "reviewed_by": "PENDING REVIEW",
+      "reviewed_on": null
+    },
+    {
+      "career": "data analyst",
+      "aliases": [],
+      "skills": [
+        {
+          "name": "data visualization",
+          "reason": "Helps communicate insights effectively through charts and graphs.",
+          "covered": false
+        },
+        {
+          "name": "statistical analysis",
+          "reason": "Enables interpretation of data to identify trends and patterns.",
+          "covered": false
+        },
+        {
+          "name": "database management",
+          "reason": "Allows efficient storage, retrieval, and manipulation of data.",
+          "covered": false
+        },
+        {
+          "name": "programming proficiency",
+          "reason": "Facilitates automation and analysis of large datasets.",
+          "covered": false
+        },
+        {
+          "name": "critical thinking",
+          "reason": "Supports problem-solving and decision-making based on data.",
+          "covered": false
+        },
+        {
+          "name": "data cleaning",
+          "reason": "Ensures data accuracy and reliability for analysis.",
+          "covered": false
+        },
+        {
+          "name": "reporting skills",
+          "reason": "Enables clear and concise communication of findings to stakeholders.",
+          "covered": false
+        },
+        {
+          "name": "machine learning basics",
+          "reason": "Allows for predictive modeling and advanced data insights.",
+          "covered": false
+        },
+        {
+          "name": "collaboration",
+          "reason": "Promotes teamwork in data-driven projects and cross-functional work.",
+          "covered": false
+        },
+        {
+          "name": "ethical reasoning",
+          "reason": "Helps navigate data privacy and ethical challenges in analysis.",
+          "covered": false
+        }
+      ],
+      "reviewed_by": "PENDING REVIEW",
+      "reviewed_on": null
+    },
+    {
+      "career": "health data scientist",
+      "aliases": [],
+      "skills": [
+        {
+          "name": "statistical modeling",
+          "reason": "Analyzing health data to identify patterns and trends.",
+          "covered": false
+        },
+        {
+          "name": "data visualization",
+          "reason": "Communicating complex health data insights effectively.",
+          "covered": false
+        },
+        {
+          "name": "machine learning",
+          "reason": "Predicting health outcomes using data-driven models.",
+          "covered": false
+        },
+        {
+          "name": "data ethics",
+          "reason": "Understanding privacy and ethical considerations in health data.",
+          "covered": false
+        },
+        {
+          "name": "database management",
+          "reason": "Handling and organizing large health datasets efficiently.",
+          "covered": false
+        },
+        {
+          "name": "health informatics",
+          "reason": "Applying information technology to improve healthcare outcomes.",
+          "covered": false
+        },
+        {
+          "name": "programming",
+          "reason": "Writing code to process and analyze health data.",
+          "covered": false
+        },
+        {
+          "name": "critical thinking",
+          "reason": "Evaluating data and making informed health-related decisions.",
+          "covered": false
+        },
+        {
+          "name": "communication",
+          "reason": "Translating technical findings into actionable insights for stakeholders.",
+          "covered": false
+        },
+        {
+          "name": "collaboration",
+          "reason": "Working with cross-functional teams to solve health data challenges.",
+          "covered": false
+        }
+      ],
+      "reviewed_by": "PENDING REVIEW",
+      "reviewed_on": null
+    },
+    {
+      "career": "machine learning engineer",
+      "aliases": [],
+      "skills": [
+        {
+          "name": "statistical modeling",
+          "reason": "To analyze and interpret data patterns essential for building predictive models.",
+          "covered": false
+        },
+        {
+          "name": "programming proficiency",
+          "reason": "To implement algorithms and data processing pipelines efficiently.",
+          "covered": false
+        },
+        {
+          "name": "machine learning frameworks",
+          "reason": "To leverage tools like TensorFlow and PyTorch for model development.",
+          "covered": false
+        },
+        {
+          "name": "data preprocessing",
+          "reason": "To clean and transform raw data into usable formats for training models.",
+          "covered": false
+        },
+        {
+          "name": "optimization techniques",
+          "reason": "To improve model performance and efficiency through hyperparameter tuning.",
+          "covered": false
+        },
+        {
+          "name": "cloud computing",
+          "reason": "To deploy and scale machine learning models on cloud platforms.",
+          "covered": false
+        },
+        {
+          "name": "version control",
+          "reason": "To manage code and model changes effectively using systems like Git.",
+          "covered": false
+        },
+        {
+          "name": "data visualization",
+          "reason": "To communicate insights and model results clearly through visual tools.",
+          "covered": false
+        },
+        {
+          "name": "ethical AI practices",
+          "reason": "To ensure models are fair, transparent, and compliant with ethical standards.",
+          "covered": false
+        },
+        {
+          "name": "problem-solving",
+          "reason": "To tackle complex challenges in model design and deployment.",
+          "covered": false
+        }
+      ],
+      "reviewed_by": "PENDING REVIEW",
+      "reviewed_on": null
+    },
+    {
+      "career": "quantitative analyst",
+      "aliases": [],
+      "skills": [
+        {
+          "name": "statistical modeling",
+          "reason": "To analyze and predict complex financial data patterns.",
+          "covered": false
+        },
+        {
+          "name": "data analysis",
+          "reason": "To extract meaningful insights from large datasets.",
+          "covered": false
+        },
+        {
+          "name": "programming proficiency",
+          "reason": "To implement algorithms and automate data processing tasks.",
+          "covered": false
+        },
+        {
+          "name": "financial mathematics",
+          "reason": "To understand and apply mathematical models in finance.",
+          "covered": false
+        },
+        {
+          "name": "machine learning",
+          "reason": "To build predictive models for investment and risk analysis.",
+          "covered": false
+        },
+        {
+          "name": "data visualization",
+          "reason": "To communicate findings effectively through visual tools.",
+          "covered": false
+        },
+        {
+          "name": "risk assessment",
+          "reason": "To evaluate potential financial risks and returns.",
+          "covered": false
+        },
+        {
+          "name": "problem-solving",
+          "reason": "To tackle complex quantitative challenges efficiently.",
+          "covered": false
+        },
+        {
+          "name": "communication skills",
+          "reason": "To convey technical findings to non-technical stakeholders.",
+          "covered": false
+        },
+        {
+          "name": "team collaboration",
+          "reason": "To work effectively in multidisciplinary project environments.",
+          "covered": false
+        }
+      ],
+      "reviewed_by": "PENDING REVIEW",
+      "reviewed_on": null
+    },
+    {
+      "career": "software engineer",
+      "aliases": [],
+      "skills": [
+        {
+          "name": "problem-solving",
+          "reason": "Software engineers need to identify and resolve complex issues efficiently.",
+          "covered": false
+        },
+        {
+          "name": "algorithm design",
+          "reason": "Understanding algorithms is essential for creating efficient and scalable solutions.",
+          "covered": false
+        },
+        {
+          "name": "software development",
+          "reason": "Proficiency in software development lifecycle ensures quality and maintainable code.",
+          "covered": false
+        },
+        {
+          "name": "data structures",
+          "reason": "Knowledge of data structures enables effective management and manipulation of data.",
+          "covered": false
+        },
+        {
+          "name": "version control",
+          "reason": "Using tools like Git helps manage code changes and collaborate with teams effectively.",
+          "covered": false
+        },
+        {
+          "name": "debugging",
+          "reason": "Debugging skills are critical for identifying and fixing errors in code.",
+          "covered": false
+        },
+        {
+          "name": "software testing",
+          "reason": "Testing ensures that software meets quality standards and functions as intended.",
+          "covered": false
+        },
+        {
+          "name": "team collaboration",
+          "reason": "Working in teams is essential for large-scale software development projects.",
+          "covered": false
+        },
+        {
+          "name": "communication",
+          "reason": "Clear communication is vital for explaining technical concepts to non-technical stakeholders.",
+          "covered": false
+        },
+        {
+          "name": "system design",
+          "reason": "Designing scalable and robust systems is a key responsibility of software engineers.",
+          "covered": false
+        }
+      ],
+      "reviewed_by": "PENDING REVIEW",
+      "reviewed_on": null
+    }
+  ]
+}

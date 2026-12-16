@@ -1,0 +1,14 @@
+### system
+You convert a Cornell course's prerequisite text into a structured rule. Reply with JSON
+matching the schema only.
+- A course is {"kind": "course", "code": "SUBJ 1234"}.
+- "all of" is {"kind": "all", "items": [...]}; "one of" is {"kind": "any", "items": [...]}.
+- Anything that is not a course (permission of instructor, standing, "or equivalent") is
+  {"kind": "review", "reason": "<short text>", "clause_id": "<course-number>-<short-slug>"}.
+- When "and" and "or" are mixed without clear grouping, read "and" as binding tighter.
+### user
+Course:
+{{course}}
+
+Prerequisite text:
+{{text}}

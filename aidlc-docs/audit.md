@@ -208,3 +208,167 @@
 **Context**: Post-INCEPTION open-item resolution; owner review pending
 
 ---
+
+## Session Resume - Construction Start Check
+**Timestamp**: 2026-12-10T22:26:39Z
+**User Input**: "Using AI-DLC, Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point."
+**AI Response**: "Read aidlc-state.md. The first unchecked item is CONSTRUCTION - Functional Design. No Construction plan file exists yet, so it would start at Step 1 of functional-design.md. Conflict found: the state file says Construction is on hold pending team review of the provisional plan, and that plan (unit-of-work.md section 5) puts the Unit 0 model spike, the contracts step, and the shared NFR stages before any per-unit Functional Design; none is recorded as done. Provisional dates have passed; deadline 2026-12-16. Created aidlc-docs/construction/plans/construction-resume-questions.md (3 questions: hold lifted?, where to start, re-plan dates). Awaiting answers."
+**Context**: CONSTRUCTION - session resume, before Functional Design
+
+---
+
+## Session Resume - Hold Lifted
+**Timestamp**: 2026-12-10T22:29:22Z
+**User Input**: "Using the AI-DLC, continue with the workflow in the construction phase so the holds are done"
+**AI Response**: "Recorded in construction-resume-questions.md: Q1 A (hold lifted); Q2 not chosen explicitly, interpreted as option B (start Functional Design with U3 Planner, Timothy's unit) because the Unit 0 spike needs Ollama, which is not installed on this machine, and the spike and contracts step belong to Revanth; Q3 unanswered, dates unchanged. Updated aidlc-state.md: Construction active, Functional Design per-unit sub-items, U3 in progress; spike, contracts step, shared NFR stages, and other units' Functional Design remain open with their owners."
+**Context**: CONSTRUCTION - resume decision
+
+---
+
+## Functional Design (U3 Planner) - Plan and Questions Created
+**Timestamp**: 2026-12-10T22:29:22Z
+**User Input**: (none - continuing after the resume decision)
+**AI Response**: "Loaded U3 context (unit-of-work.md, story map, components.md and component-methods.md C15 to C20, services.md flows, requirements FR-1/4/5/6/7 and NFR-7, stories US-1.3, US-4.1, US-6.1 to US-6.3, PBT-01). Created aidlc-docs/construction/plans/u3-planner-functional-design-plan.md: Part 1 Steps 1 to 4 done; Part 2 checklist (domain-entities.md, business-rules.md, business-logic-model.md, Testable Properties per PBT-01, validation, compliance); 11 questions: Fixer move vs drop (US-6.3 conflict with 'move or drop'), credit minimum, placing Not met / Needs review courses, uncertain offering terms, ranking formula, avoided-topic matching, pinned courses that break rules, variable credits, meaning of 'add a semester', protecting the just-edited course, overlaps inside a plan. Awaiting answers."
+**Context**: CONSTRUCTION - Functional Design U3, Part 1 Steps 1 to 4 (awaiting answers)
+
+---
+
+## Functional Design (U3 Planner) - Answers Received, Follow-ups Added
+**Timestamp**: 2026-12-10T23:04:43Z
+**User Input**: "done"
+**AI Response**: "Read u3-planner-functional-design-plan.md. Raw answers: Q1 'A: For fixed courses, since they are determined by the student to stay on track, they should stay inplace, and in cases where they are not able to be moved, then we can apply the plan conflict'; Q2 'A: If its below the minimum then the student would not count as being a full time student and for the max its major variant'; Q3 'A'; Q4 'A: Courses without history should be flagged to give the student a heads up and they can look into it further or contact the instructor'; Q5 'A: Mapping the skills level from the courses taken is the right approach as it gives the ground truth, then the other 3 can serve supporting roles'; Q6 'C: Conduct a similarity search and then anything greater than .7 is to be avoided'; Q7 'A: Flag it then let the student have the agency'; Q8 'A and B: The student should have a view of the ranges and then they will decide on their own based on the needs of the student. They should be prompted to make the selection'; Q9 'A: Present the option only when there is available semesters.'; Q10 'A: The student has the final say'; Q11 'A: Based on the rank, choose the course with the strongest fit'. Step 5 analysis: Q1, Q3, Q4, Q7, Q9, Q10, Q11 clear. Added follow-ups: F1 (Q2: meaning of 'major variant' for the maximum; what happens when a term cannot reach the minimum), F2 (Q5: whether skills from courses taken reduce skill coverage), F3 (Q6: which similarity score the 0.7 applies to; new U1 interface), F4 (Q8: credit value in the first plan and when the student is prompted). Generation waits for answers."
+**Context**: CONSTRUCTION - Functional Design U3, Part 1 Step 5 (follow-up questions)
+
+---
+
+## Functional Design (U3 Planner) - Follow-up Answers Not Found
+**Timestamp**: 2026-12-10T23:11:06Z
+**User Input**: "don"
+**AI Response**: "Read u3-planner-functional-design-plan.md from disk. The [Answer]: tags for F1 to F4 are all blank (possibly unsaved in the editor). Asked the user to save the file or give the answers in chat. Generation not started."
+**Context**: CONSTRUCTION - Functional Design U3, Part 1 Step 5 (waiting for follow-up answers)
+
+---
+
+## Functional Design (U3 Planner) - Follow-ups Prefilled, Artifacts Generated
+**Timestamp**: 2026-12-10T23:11:06Z
+**User Input**: "i edited them in line against the original question, just check them and prefil"
+**AI Response**: "Read the edited original answers: Q2 'A: If its below the minimum then the student would not count as being a full time student and for the max is is also fixed based on the major'; Q5 'A: Mapping the skills level from the courses taken is the right approach as it gives the ground truth'; Q6 'C: Conduct a similarity search and compare them against the baseline'; Q8 'A and B: The student should have a view of the ranges and then they will decide on their own based on the needs of the student. They should be prompted to make the selection. At first present the min, but make sure the student knows this field can be edited to increase the creds.' Prefilled follow-ups with interpretations noted in the plan: F1 B (maximum prefilled from a team-written per-college/major table with sources, editable; under-minimum terms become a PlanConflict), F2 A, F3 A ('baseline' = configurable cosine threshold, default 0.7), F4 B (first plan uses catalog minimum credits, editable field). Generated aidlc-docs/construction/u3-planner/functional-design/: domain-entities.md, business-rules.md, business-logic-model.md (algorithms, flows, 26 testable properties per PBT-01, example tests per PBT-10, extension compliance: no blocking findings). New requests: U1 similarity(text, code) and latest snapshot term; contracts step to adopt interface refinements. Presented completion message with Request Changes / Continue to Next Stage."
+**Context**: CONSTRUCTION - Functional Design U3, Part 1 Step 5 complete; Part 2 Steps 6 and 7; awaiting approval (Step 8)
+
+---
+
+## Functional Design (U3 Planner) - Approval Received
+**Timestamp**: 2026-12-10T23:19:37Z
+**AI Prompt**: "Functional Design Complete - U3 Planner. Request Changes, or Continue to Next Stage (NFR Requirements)."
+**User Input**: "looks good to me"
+**AI Response**: "U3 Functional Design approved. Marked plan Steps 8 and 9 and the U3 Functional Design sub-item complete in aidlc-state.md. Moving to NFR Requirements (shared, system-wide per Q7:A)."
+**Context**: CONSTRUCTION - Functional Design U3 APPROVED
+
+---
+
+## NFR Requirements (shared) - Plan and Questions Created
+**Timestamp**: 2026-12-10T23:19:37Z
+**User Input**: (none - continuing after U3 Functional Design approval)
+**AI Response**: "Loaded requirements section 5 and docs/technical-environment.md (stack, models, configuration, logging, testing, CI). Created aidlc-docs/construction/plans/shared-nfr-requirements-plan.md: table of decisions carried over (not re-asked); Part 1 Steps 1 to 4 done; Part 2 checklist (construction/shared/nfr-requirements/nfr-requirements.md and tech-stack-decisions.md, compliance); 10 questions: who answers and approves (owner Revanth, QA Erick), provisional performance budget before the spike, FR-6.3 placement retry count, time budget for deterministic code, RESILIENCY-02 recovery target, RESILIENCY-04 rollback, session cap, coverage gates under the deadline, calibration of the avoid-topic threshold, credit-limit table location and owner. Noted the rule-file prerequisite (Functional Design first) and why shared NFRs proceed with only U3 designed. Awaiting answers."
+**Context**: CONSTRUCTION - NFR Requirements (shared), Part 1 Steps 1 to 4
+
+---
+
+## NFR Requirements (shared) - Answers Received, Follow-ups Added
+**Timestamp**: 2026-12-10T23:32:09Z
+**User Input**: "done"
+**AI Response**: "Read shared-nfr-requirements-plan.md. Raw answers: Q1 'A: Revanth answers, Erick reviews, and the team approves at one gate'; Q2 'A: Set the provisional budget to save on the calls and then the spike can generate the measured numbers'; Q3 'Retry then fixer'; Q4 'Yes: The validation should be fast so the 1s and 2s times will work well'; Q5 'A: Keep track of the changes'; Q6 'git revert from main'; Q7 'A: cap at 21 active sessions'; Q8 'A: Use the deterministic approach'; Q9 'A: Calibrate based on the evals'; Q10 'C: The student has the final say'. Step 5 analysis: Q2, Q4, Q5, Q7 (cap 21), Q8, Q9 clear. Follow-ups added: F1 (Q1 says Revanth answers, but answers came from Timothy's session), F2 (Q3 retry count missing), F3 (Q6 demo tag or not), F4 (Q10 C reverses the approved U3 Functional Design F1:B credit-limit table; confirm and update U3 documents)."
+**Context**: CONSTRUCTION - NFR Requirements (shared), Part 1 Step 5 (follow-up questions)
+
+---
+
+## NFR Requirements (shared) - Follow-up Answers, U3 Change, Artifacts Generated
+**Timestamp**: 2026-12-10T23:34:10Z
+**User Input**: "done"
+**AI Response**: "Raw follow-up answers: F1 'A'; F2 'B: 2 is a nice balance betweeen speed and efficiency'; F3 'A'; F4 'A'. No ambiguity left. Change to approved artifact (F4:A): removed the credit-limit table from U3 Functional Design (domain-entities.md: CreditLimitEntry, credit_max_source; business-rules.md: BR-CRD-2 now 'student enters both limits'; business-logic-model.md: default_credit_max), with a change note in each header. Generated aidlc-docs/construction/shared/nfr-requirements/nfr-requirements.md (provisional 90 s budget per step pending the spike; 2 placement retries; deterministic time limits; recovery under 10 min; git revert plus demo tag; 21-session cap; coverage gates kept; threshold calibration; per-unit hooks; extension compliance, RESILIENCY-14 deferred to NFR Design, no blocking findings) and tech-stack-decisions.md (stack confirmed, no new library; new settings PLACEMENT_RETRIES, AVOID_SIMILARITY_THRESHOLD, MAX_SESSIONS). Presented completion message; approval is by the team after Erick's review (Q1:A, F1:A)."
+**Context**: CONSTRUCTION - NFR Requirements (shared), Part 1 Step 5 complete; Part 2 Steps 6 and 7; awaiting approval
+
+---
+
+## NFR Requirements (shared) - Approval Received
+**Timestamp**: 2026-12-10T23:35:55Z
+**AI Prompt**: "NFR Requirements Complete - Shared (system-wide). Request Changes, or Continue to Next Stage (NFR Design, shared)."
+**User Input**: "looks good to us"
+**AI Response**: "Recorded as the team's approval (Q1:A, F1:A: team approves at one gate). Marked plan Steps 8 and 9 and NFR Requirements complete in aidlc-state.md. Moving to NFR Design (shared)."
+**Context**: CONSTRUCTION - NFR Requirements (shared) APPROVED
+
+---
+
+## NFR Design (shared) - Plan and Questions Created
+**Timestamp**: 2026-12-10T23:35:55Z
+**User Input**: (none - continuing after NFR Requirements approval)
+**AI Response**: "Created aidlc-docs/construction/plans/shared-nfr-design-plan.md: settled patterns table (not re-asked); Part 1 Steps 1 to 4 done; Part 2 checklist (construction/shared/nfr-design/nfr-design-patterns.md and logical-components.md, RESILIENCY-14 scenarios, validation, compliance); 8 questions covering all five categories: RESILIENCY-14 testing approach (rule's mandated question), circuit breaker for the model runtime, first-plan deadline tracker, caching, model warm-up, concurrency, prompt-injection defenses, placement of shared patterns by unit. Awaiting answers."
+**Context**: CONSTRUCTION - NFR Design (shared), Part 1 Steps 1 to 4
+
+---
+
+## NFR Design (shared) - Answers Received, Follow-ups Added
+**Timestamp**: 2026-12-10T23:53:39Z
+**User Input**: "done"
+**AI Response**: "Read shared-nfr-design-plan.md. Raw answers: Q1 'A: use the existing one but do refer to AI-DLC for a stronger mechanism'; Q2 'A: fail the new LLM request with the message of model runtime not reachable, so that the deterministic capabilities are stil working properly.'; Q3 'B: invoking Fixer after 3 retries irrespective of timeout duration is good.'; Q4 'A: Have caches seperated for app's lifetime and session durations is better.'; Q5 'A: having a warming up call with the least no of tokens is advisable.'; Q6 'A'; Q7 'A: Make sure all the prompts from free text are validated before it goes to an LLM '; Q8 'B: having a shared module with customisable wrappers in specific modules is a good balance.'. Step 5 analysis: Q2, Q4, Q5, Q6, Q8 clear. Follow-ups: F1 (Q1 A needs an existing practice reference; none recorded), F2 (Q3 '3 retries' conflicts with approved NFR-S-PERF-1 of 2 retries), F3 (meaning of 'validated before it goes to an LLM' beyond NFR-4.3)."
+**Context**: CONSTRUCTION - NFR Design (shared), Part 1 Step 5 (follow-up questions)
+
+---
+
+## NFR Design (shared) - Follow-up Answers, Artifacts Generated
+**Timestamp**: 2026-12-10T23:56:46Z
+**User Input**: "done"
+**AI Response**: "Raw follow-up answers: F1 'A: If none exists , let the AI-DLC propose the failure recovery mechanisms '; F2 'A '; F3 'A'. No ambiguity left. Generated aidlc-docs/construction/shared/nfr-design/nfr-design-patterns.md (RP-1 timeouts and retries; RP-2 circuit breaker 3 failures / 30 s; RP-3 propose-validate-retry-fix with 2 retries, no overall deadline; RP-4 fail-safe degradation; RP-5 health states; RESILIENCY-14 drills DR-1 to DR-8 run in Build and Test; PP-1 app and session caches; PP-2 warm-up with keep_alive 30m; SP-1 to SP-4 single process, per-session lock, global LLM limit 2, session cap 21; SEC-P-1 to SEC-P-5 schema validation before LLM, delimiters, read-only tools, structured proposals, reviewed prompts; traceability; compliance, no blocking findings) and logical-components.md (new shared module course_planner/resilience with LC-1 to LC-4 importing config only; unit wrappers LC-5 to LC-9; Mermaid diagram with text alternative; new settings; work items per owner). Presented completion message."
+**Context**: CONSTRUCTION - NFR Design (shared), Part 1 Step 5 complete; Part 2 Steps 6 and 7; awaiting approval
+
+---
+
+## NFR Design (shared) - Approval Received
+**Timestamp**: 2026-12-10T23:58:34Z
+**AI Prompt**: "NFR Design Complete - Shared (system-wide). Request Changes, or Continue to Next Stage (Code Generation)."
+**User Input**: "approve and continue to code generation"
+**AI Response**: "NFR Design approved. Marked plan Steps 8 and 9 and NFR Design complete in aidlc-state.md. Starting Code Generation Part 1 (planning)."
+**Context**: CONSTRUCTION - NFR Design (shared) APPROVED
+
+---
+
+## Code Generation (U3 Planner) - Plan Created, Approval Prompt
+**Timestamp**: 2026-12-10T23:58:34Z
+**User Input**: (none - continuing after NFR Design approval)
+**AI Response**: "Checked dependencies: no application code exists locally or on origin (main, vision-document); U2 evaluator and types, U1 CatalogStore, contracts step, and project skeleton are not built. Created aidlc-docs/construction/plans/u3-planner-code-generation-plan.md: unit context, dependency state, Question 1 on dependency strategy (A recommended: CatalogReader Protocol and ChainBuilder injection in planner/ports.py; seed U2 contract from technical-environment Example 2 plus types-only StoredRule, owned by Carey afterwards; in-memory fixture catalog in tests/support; real evaluator, no mocks), 17 steps (skeleton, U2 contract seed, ports, errors, C15 to C20, exports, test support, example tests, 26 property tests, timing tests, local check, code summary), story traceability, scope. API, repository, frontend, migration, and deployment steps N/A for U3. AI Prompt: 'Answer Question 1 and approve the U3 Code Generation plan to start Part 2.'"
+**Context**: CONSTRUCTION - Code Generation U3, Part 1 Steps 1 to 6; awaiting approval (Step 7)
+
+---
+
+## Code Generation (U3 Planner) - Plan Approved
+**Timestamp**: 2026-12-11T00:06:57Z
+**User Input**: "A, approve and start code generation"
+**AI Response**: "Recorded Question 1: A (ports plus the approved contract). U3 Code Generation plan approved; Part 1 complete. Starting Part 2 at Step 1."
+**Context**: CONSTRUCTION - Code Generation U3, Part 1 Steps 7 to 9 complete; Part 2 starting
+
+---
+
+## Code Generation (U3 Planner) - Generation Complete, Approval Prompt
+**Timestamp**: 2026-12-11T00:39:12Z
+**User Input**: (none - generation steps)
+**AI Response**: "Executed all 17 steps of u3-planner-code-generation-plan.md and marked them [x]. Created project skeleton (pyproject.toml, uv.lock, .gitignore Python entries, tests/conftest.py Hypothesis profiles); seeded U2 contract (prereq/evaluator.py from technical-environment Example 2 unchanged, prereq/rules.py StoredRule types only; owner Carey); U3 source in src/course_planner/planner/ (ports, errors, models C15, terms C16, validator C17, fixer C18, ranker C19, editor C20, exports); tests: fixture catalog (18 courses), generators, 6 example test files, timing tests, 3 property test files (P-C15-1 to P-C20-5 plus new oracle P-C18-6, stateful edit test). Finding during testing: brute-force comparison showed the Fixer returned conflicts in 25 of 300 damaged plans that moves alone could fix; added a second placement attempt (prerequisites earliest) used only when the first fails (design difference D7); afterwards 0 of 300, and P-C18-6 guards it. Results: ruff and format pass; mypy strict pass; pytest (ci profile) 132 passed; coverage planner+prereq 98.2% (gate 90%); timing about 0.01 s and 0.03 s (limits 1 s, 2 s); stress 3,000 examples each for P-C18-1, 3, 4, 6 passed. Design differences D1 to D9 listed in aidlc-docs/construction/u3-planner/code/code-summary.md for the contracts step. Nothing committed. Presented completion message: Request Changes or Continue to Next Stage."
+**Context**: CONSTRUCTION - Code Generation U3, Part 2 Steps 10 to 14; awaiting approval (Step 15)
+
+---
+
+## Session Resumption - Status Update
+**Timestamp**: 2026-12-16T16:32:16Z
+**User Input**: "using AI-DLC give an update on what we've done and where we left off"
+**AI Response**: "Read aidlc-state.md, recent audit.md entries, and the U3 code summary. Presented a status update: Inception complete (all stages approved); Construction shared NFR Requirements and NFR Design approved; U3 Functional Design approved; U3 Code Generation all 17 steps done (132 tests pass, 98.2% coverage), awaiting Timothy's approval at Step 15; U3 code not yet committed; U1, U2, U4, U5 Functional Design and Code Generation not started in this workspace; Build and Test not started. Flagged that the hard deadline (2026-12-16) is today. Presented the welcome-back options (continue with U3 approval, or review a previous stage)."
+**Context**: Session continuity - CONSTRUCTION, Code Generation U3 Step 15 (awaiting approval)
+
+---
+
+## Code Generation (U3 Planner) - Approval Received
+**Timestamp**: 2026-12-16T16:40:28Z
+**AI Prompt**: "Do you want to approve U3 Code Generation so it's recorded and the code can be committed, or request changes first?"
+**User Input**: "U3 planner code approved"
+**AI Response**: "Recorded Timothy's approval of U3 Code Generation (code-generation.md Step 16). Marked U3 Planner Code Generation complete in aidlc-state.md and updated Current Status and Next Step. Code Generation stage stays open for U1, U2, U4, U5; Build and Test runs after all units. Offered to commit the U3 code."
+**Context**: CONSTRUCTION - Code Generation U3 APPROVED
+
+---

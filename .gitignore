@@ -12,3 +12,18 @@ Thumbs.db
 
 # Files
 milestone.md
+# Python (added by U3 Code Generation, project skeleton)
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Runtime data (technical-environment.md repository layout)
+data/index/
+logs/
+scratch/

@@ -1,0 +1,20 @@
+<section aria-live="polite" data-testid="career-comparison">
+  <h2>Career comparison</h2>
+  <div class="comparison-grid">
+    {% for career in view.careers %}
+    <article>
+      <h3>{{ career.career }}</h3>
+      <p>Mapping source: {{ career.source }}</p>
+      <ul>{% for skill in career.skills %}<li>{{ skill }}</li>{% endfor %}</ul>
+      <form method="post" action="/career/select" hx-post="/career/select"
+        hx-target="#career-result">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="goal" value="{{ career.career }}">
+        <button type="submit" data-testid="choose-career-{{ loop.index }}">Use this career</button>
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+  <h3>Shared skills</h3>
+  <ul>{% for skill in view.shared %}<li>{{ skill }}</li>{% else %}<li>No shared fixture skills.</li>{% endfor %}</ul>
+</section>

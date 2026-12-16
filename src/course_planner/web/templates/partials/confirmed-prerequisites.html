@@ -1,0 +1,4 @@
+<div role="status" data-testid="confirmed-prerequisites">
+  <p>Prerequisite confirmations updated: {{ view.added | length }} added, {{ view.removed | length }} removed.</p>
+  {% if view.changed %}<p>Recheck required for {{ view.changed | join(", ") }}.</p>{% endif %}
+</div>

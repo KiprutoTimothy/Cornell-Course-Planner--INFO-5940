@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Plan{% endblock %}
+{% block content %}
+<h1>Your course plan</h1>
+<p>This plan is advisory, does not check graduation requirements, and must be confirmed with an advisor.</p>
+<form method="post" action="/plan" hx-post="/plan" hx-target="#plan-result" data-testid="plan-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button type="submit" data-testid="plan-create">Create plan</button>
+</form>
+<section id="plan-result" aria-live="polite"></section>
+{% endblock %}

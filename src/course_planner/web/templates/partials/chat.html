@@ -1,0 +1,7 @@
+<div aria-live="polite" data-testid="chat-response">
+  <p>{{ view.answer }}</p>
+  {% if view.changed %}
+  <h2>Changes</h2>
+  <ul>{% for change in view.changed %}<li>{{ change }}</li>{% endfor %}</ul>
+  {% endif %}
+</div>

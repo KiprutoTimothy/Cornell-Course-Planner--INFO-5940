@@ -97,7 +97,7 @@ Stakeholders who are not users: academic advisors (receive exported plans), INFO
 Priority: **M** = Must Have, **S** = Should Have. Every functional requirement traces to a vision feature (F1 to F9).
 
 ### FR-1 Student Profile Intake (F1, M)
-- **FR-1.1** The student enters program, college, year (undergraduate or master's), expected graduation term, and credit range per semester (default 12 to 18), through a form or chat.
+- **FR-1.1** The student enters program, college, year (undergraduate or master's), expected graduation term, and minimum and maximum credits per semester through a form or chat. Credit fields are required and are not prefilled (NFR-S-USE-1).
 - **FR-1.2** The student enters completed and in-progress courses as Cornell course codes, typed or pasted as a list. The app normalizes the codes (case, spacing) and warns about codes not found in the loaded catalog. A typed code not found in the loaded catalog does not satisfy prerequisites. Codes checked off in a prerequisite checklist follow FR-1.9 instead (C2:A).
 - **FR-1.3** In-progress Fall 2026 courses count as completed for planning Spring 2027 onward (Q12:A).
 - **FR-1.4** The student can enter fixed courses and pin each to a planned term; they count toward that term's credit total (Q13:A).

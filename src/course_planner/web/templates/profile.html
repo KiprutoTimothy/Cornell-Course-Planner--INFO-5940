@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Academic Profile{% endblock %}
+{% block content %}
+<h1>Academic profile</h1>
+<form method="post" action="/profile" data-testid="profile-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label for="student-type">Student type</label>
+  <select id="student-type" name="student_type" data-testid="profile-student-type">
+    <option value="undergraduate" {% if values.student_type == "undergraduate" %}selected{% endif %}>Undergraduate</option>
+    <option value="masters" {% if values.student_type == "masters" %}selected{% endif %}>Master's</option>
+  </select>
+  {% if errors and errors.student_type %}<p role="alert">{{ errors.student_type }}</p>{% endif %}
+  <label for="program">Program</label>
+  <input id="program" name="program" value="{{ values.program or '' }}" maxlength="100" required data-testid="profile-program">
+  {% if errors and errors.program %}<p role="alert">{{ errors.program }}</p>{% endif %}
+  <label for="college">College</label>
+  <input id="college" name="college" value="{{ values.college or '' }}" maxlength="100" required data-testid="profile-college">
+  {% if errors and errors.college %}<p role="alert">{{ errors.college }}</p>{% endif %}
+  <label for="year">Year</label>
+  <input id="year" name="year" value="{{ values.year or '' }}" maxlength="100" required data-testid="profile-year">
+  {% if errors and errors.year %}<p role="alert">{{ errors.year }}</p>{% endif %}
+  <label for="graduation-term">Expected graduation term</label>
+  <input id="graduation-term" name="graduation_term" value="{{ values.graduation_term or '' }}" pattern="(SP|FA)[0-9]{2}" required data-testid="profile-graduation-term">
+  {% if errors and errors.graduation_term %}<p role="alert">{{ errors.graduation_term }}</p>{% endif %}
+  <label for="credit-min">Minimum credits</label>
+  <input id="credit-min" name="credit_min" type="number" min="1" max="30" value="{{ values.credit_min or '' }}" required data-testid="profile-credit-min">
+  <label for="credit-max">Maximum credits</label>
+  <input id="credit-max" name="credit_max" type="number" min="1" max="30" value="{{ values.credit_max or '' }}" required data-testid="profile-credit-max">
+  {% if errors and errors.credit_min %}<p role="alert">{{ errors.credit_min }}</p>{% endif %}
+  {% if errors and errors.credit_max %}<p role="alert">{{ errors.credit_max }}</p>{% endif %}
+  {% if errors and errors.__root__ %}<p role="alert">{{ errors.__root__ }}</p>{% endif %}
+  <button type="submit" data-testid="profile-save">Save profile</button>
+</form>
+
+<h2>Courses</h2>
+<form method="post" action="/profile/courses" hx-post="/profile/courses" hx-target="#courses-result" data-testid="courses-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label for="completed">Completed courses</label>
+  <textarea id="completed" name="completed" maxlength="1000" data-testid="completed-courses">{{ completed | join(", ") }}</textarea>
+  <label for="in-progress">In-progress courses</label>
+  <textarea id="in-progress" name="in_progress" maxlength="1000" data-testid="in-progress-courses">{{ in_progress | join(", ") }}</textarea>
+  <button type="submit" data-testid="courses-save">Save courses</button>
+</form>
+<section id="courses-result" aria-live="polite"></section>
+
+<h2>Constraints</h2>
+<form method="post" action="/profile/constraints" hx-post="/profile/constraints"
+  hx-target="#constraints-result" data-testid="constraints-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label for="fixed-courses">Fixed courses</label>
+  <textarea id="fixed-courses" name="fixed_courses" maxlength="1000"
+    data-testid="fixed-courses">{{ fixed_courses | join(", ") }}</textarea>
+  <label for="unavailable-terms">Unavailable terms</label>
+  <input id="unavailable-terms" name="unavailable_terms"
+    value="{{ unavailable_terms | join(', ') }}" maxlength="200" data-testid="unavailable-terms">
+  <label for="interests">Interests</label>
+  <textarea id="interests" name="interests" maxlength="500"
+    data-testid="interests">{{ interests | join(", ") }}</textarea>
+  <label for="avoid-topics">Topics to avoid</label>
+  <textarea id="avoid-topics" name="avoid_topics" maxlength="500"
+    data-testid="avoid-topics">{{ avoid_topics | join(", ") }}</textarea>
+  <button type="submit" data-testid="constraints-save">Save constraints</button>
+</form>
+<section id="constraints-result" aria-live="polite"></section>
+<p>The app never asks for a name, NetID, email, or login.</p>
+<p><a href="/prerequisites/confirmed">Review confirmed prerequisites</a></p>
+{% endblock %}

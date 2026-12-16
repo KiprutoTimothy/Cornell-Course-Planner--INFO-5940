@@ -34,13 +34,13 @@
 
 **Acceptance criteria**
 - **Given** I open the app, **when** I fill in the profile form or describe my profile in chat, **then** the app records student type (undergraduate or master's), program, college, year, expected graduation term, and credit range.
-- **Given** I don't enter a credit range, **when** I save the profile, **then** the range defaults to 12 to 18.
+- **Given** I leave either credit field blank, **when** I save the profile, **then** the app requires both values and preserves my other inputs.
 - **Given** I enter a minimum credit value above the maximum, or a value outside the allowed limits, **when** I submit, **then** the field shows a text error and the rest of my input is kept.
 - **Given** any point in the session, **when** the app asks me for information, **then** it never asks for my name, NetID, email, or a login.
 
 **Display checklist**
 - [ ] Every field has a visible label
-- [ ] The default credit range is shown before I change it
+- [ ] Both credit fields are visibly labeled, required, and blank until I enter values
 
 ### US-1.2 Enter completed and in-progress courses
 **As** a student, **I want** to type or paste the courses I've completed or am taking now, **so that** the app knows what I've already covered and what I can take next.

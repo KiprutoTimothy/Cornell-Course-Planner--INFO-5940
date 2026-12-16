@@ -12,7 +12,7 @@ Every recommendation comes with a short explanation and a link to the official C
  
 > **Advisory only.** This tool does not check graduation requirements and is not an official degree audit. Always confirm your plan with your academic advisor.
  
-**Project status:** Inception phase complete (AI-DLC v1.0.1). All Inception stages approved 2026-11-24; Construction starts in the final project. No application code yet. See [`aidlc-docs/aidlc-state.md`](aidlc-docs/aidlc-state.md).
+**Project status:** U5's fake-backed web journeys, security/accessibility checks, and evaluation fixtures are implemented. Real U4 integration and outcome metrics remain blocked on U4 services. The dependency audit also reports unresolved upstream ChromaDB/orjson advisories; do not treat the current build as security-cleared. See [`aidlc-docs/aidlc-state.md`](aidlc-docs/aidlc-state.md).
 
 **Coding agent:** Claude Code, following AI-DLC v1.0.1 (rules in [`CLAUDE.md`](CLAUDE.md) and [`.aidlc-rule-details/`](.aidlc-rule-details/)).
  
@@ -148,7 +148,7 @@ on the host. The app runs in Docker and calls it over localhost.
  
 | ID | Feature | Priority |
 |---|---|---|
-| F1 | Student profile intake: program, year, credit range (default 12–18), completed and in-progress courses, fixed courses, interests, topics to avoid, unavailable terms | Must |
+| F1 | Student profile intake: program, year, student-entered credit range, completed and in-progress courses, fixed courses, interests, topics to avoid, unavailable terms | Must |
 | F2 | Career-based skill mapping, plus light comparison of 2–3 careers side by side | Must |
 | F3 | Hybrid catalog search that returns only real courses | Must |
 | F4 | Personalized, ranked recommendations with explanations, prerequisite status, and Class Roster links | Must |
@@ -187,7 +187,7 @@ An Information Science junior who wants to be a *"data scientist at a hospital o
 | Time to first plan | < 90 seconds (median profile) | Timed runs on the team's fastest laptop |
 | Perceived usefulness | ≥ 4 / 5 average | 5+ student testers outside the team |
  
-One command runs all automated metrics and writes a dated results report.
+The evaluation command is intended to run automated metrics and write a dated report. The current runner only reports fixture counts; outcome metrics remain unmeasured until U4 is integrated.
  
 ---
  
@@ -281,17 +281,44 @@ Application code will be added at the repository root during Construction (never
  
 ---
  
-## 11. Setup (Planned)
- 
-Exact commands will be finalized in the technical environment document. The planned flow:
- 
-1. Install **Docker** and a local model runtime (**Ollama** or **LM Studio**), then pull the primary and fallback models
-2. Clone the repository
-3. Copy `.env.example` to `.env` and set the model names (and a hosted key only if the course provides one)
-4. Build and start the app with Docker; it reads the committed catalog snapshot
-5. Open the app at `http://127.0.0.1:<port>`. The server is bound to localhost only.
-6. (Optional) Run the refresh script to rebuild the catalog snapshot from the Class Roster API
-7. Run the evaluation command to produce a results report
+## 11. Setup
+
+### Local setup
+
+```bash
+cp .env.example .env
+uv sync --frozen
+uv run uvicorn course_planner.web.app:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000`. Until U4 services are integrated, the app clearly labels all service responses as development fixtures; they are not real recommendations or plans.
+
+### Docker setup
+
+```bash
+docker compose up --build
+```
+
+Docker publishes the app only on `127.0.0.1:8000`. Real Ollama-backed journeys are not available until U4 is integrated.
+
+### Evaluation
+
+```bash
+uv run python scripts/run_evaluation.py
+```
+
+The runner writes a dated Markdown report under `evaluation/reports/`. Until real U4 services are available, outcome metrics are reported as "Not measured"; fixture counts are not evaluation results.
+
+### Tests and CI
+
+```bash
+HYPOTHESIS_PROFILE=ci uv run pytest -m "not llm" --cov=course_planner --cov-report=term --cov-fail-under=70
+uv run ruff check .
+uv run ruff format --check src/course_planner/web src/course_planner/evaluation tests
+uv run mypy src
+```
+
+GitHub Actions also runs the test, lint, type, coverage, and locked-dependency audit gates. The audit currently blocks on unresolved upstream advisories affecting ChromaDB and orjson; see the Build and Test summary.
 ---
  
 ## 12. Key Documents

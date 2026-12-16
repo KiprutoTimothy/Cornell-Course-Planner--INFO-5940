@@ -1,0 +1,18 @@
+<form method="post" action="/prerequisites/{{ view.code }}/confirm"
+  hx-post="/prerequisites/{{ view.code }}/confirm"
+  hx-target="#confirmed-result" data-testid="checklist">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <h2>Confirm prerequisites for {{ view.code }}</h2>
+  {% if view.message %}<p role="status">{{ view.message }}</p>{% endif %}
+  {% for item in view.items %}
+  <label>
+    <input type="checkbox" name="checked" value="{{ item.item_id }}"
+      id="checklist-item-{{ loop.index }}" data-testid="checklist-item-{{ loop.index }}"
+      {% if item.checked %}checked{% endif %}>
+    {{ item.label }}
+  </label>
+  {% if item.outside_catalog %}<p>Not in loaded catalog</p>{% endif %}
+  {% endfor %}
+  <button type="submit" data-testid="checklist-save">Save confirmations</button>
+</form>
+<section id="confirmed-result" aria-live="polite"></section>

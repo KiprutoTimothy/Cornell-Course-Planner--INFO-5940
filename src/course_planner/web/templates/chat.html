@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Chat and Revision{% endblock %}
+{% block content %}
+<h1>Chat</h1>
+<form method="post" action="/chat" hx-post="/chat" hx-target="#chat-result" data-testid="chat-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label for="chat-message">Message</label>
+  <textarea id="chat-message" name="message" maxlength="2000" required data-testid="chat-message"></textarea>
+  <button type="submit" data-testid="chat-submit">Send</button>
+</form>
+<section id="chat-result" aria-live="polite"></section>
+{% endblock %}

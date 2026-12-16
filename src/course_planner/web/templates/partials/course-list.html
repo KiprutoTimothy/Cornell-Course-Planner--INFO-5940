@@ -1,0 +1,9 @@
+<div aria-live="polite" data-testid="course-list">
+  <h2>Completed courses</h2>
+  <ul>{% for code in view.completed %}<li>{{ code }}</li>{% else %}<li>None entered</li>{% endfor %}</ul>
+  <h2>In-progress courses</h2>
+  <ul>{% for code in view.in_progress %}<li>{{ code }}</li>{% else %}<li>None entered</li>{% endfor %}</ul>
+  {% for code in view.unknown_codes %}
+  <p role="status">{{ code }} is not in the accepted course-code format.</p>
+  {% endfor %}
+</div>

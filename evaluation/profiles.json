@@ -1,0 +1,12 @@
+[
+  {"profile_id":"P1","student_type":"undergraduate","career_goal":"data scientist at a health company","completed":["CS 1110","CS 2110","MATH 1920"],"in_progress":["INFO 2950"],"credit_min":12,"credit_max":18},
+  {"profile_id":"P2","student_type":"masters","career_goal":"machine learning engineer","completed":["MATH 2940","CS 2110"],"in_progress":[],"credit_min":12,"credit_max":15},
+  {"profile_id":"P3","student_type":"undergraduate","career_goal":"product manager","completed":["INFO 1300"],"in_progress":["ECON 1110"],"credit_min":12,"credit_max":18},
+  {"profile_id":"P4","student_type":"undergraduate","career_goal":"UX researcher","completed":["INFO 2450","MATH 1920"],"in_progress":[],"credit_min":12,"credit_max":18},
+  {"profile_id":"P5","student_type":"undergraduate","career_goal":"software engineer","completed":["CS 1110","CS 2110","CS 3110"],"in_progress":[],"credit_min":12,"credit_max":18},
+  {"profile_id":"P6","student_type":"masters","career_goal":"quantitative analyst","completed":["MATH 2940","ECON 3030"],"in_progress":[],"credit_min":12,"credit_max":15},
+  {"profile_id":"P7","student_type":"undergraduate","career_goal":"data science engineer","completed":["STSCI 2150","INFO 2950"],"in_progress":["CS 2110"],"credit_min":12,"credit_max":18},
+  {"profile_id":"P8","student_type":"undergraduate","career_goal":"systems engineer","completed":["ECE 2300","CS 2110"],"in_progress":[],"credit_min":12,"credit_max":18},
+  {"profile_id":"P9","student_type":"masters","career_goal":"AI product manager","completed":["ORIE 3500","CS 2110"],"in_progress":[],"credit_min":12,"credit_max":15},
+  {"profile_id":"P10","student_type":"undergraduate","career_goal":"computational biology researcher","completed":["BTRY 3010","CS 1110"],"in_progress":["MATH 2940"],"credit_min":12,"credit_max":18}
+]

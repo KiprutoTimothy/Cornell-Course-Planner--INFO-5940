@@ -1,0 +1,12 @@
+<section aria-live="polite" data-testid="confirmed-prerequisites-list">
+  <h1>Prerequisites I've confirmed</h1>
+  <h2>Course codes</h2>
+  <ul>{% for code in view.courses %}<li>{{ code }}</li>{% else %}<li>No course prerequisites confirmed.</li>{% endfor %}</ul>
+  <h2>Course-specific clauses</h2>
+  {% for code, clauses in view.clauses_by_course.items() %}
+  <h3>{{ code }}</h3>
+  <ul>{% for clause in clauses %}<li>{{ clause }}</li>{% endfor %}</ul>
+  {% else %}
+  <p>No prerequisite clauses confirmed.</p>
+  {% endfor %}
+</section>

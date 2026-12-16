@@ -1,0 +1,48 @@
+<div aria-live="polite" data-testid="career-skills">
+  <h2>Skills</h2>
+  <p>Mapping source: {{ view.source }}</p>
+  {% if view.question %}<p>{{ view.question }}</p>{% endif %}
+  {% if view.question %}
+  <form method="post" action="/career/follow-up" hx-post="/career/follow-up"
+    hx-target="#career-result" data-testid="career-follow-up-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="career-follow-up-answer">Your answer</label>
+    <textarea id="career-follow-up-answer" name="answer" maxlength="500" required
+      data-testid="career-follow-up-answer"></textarea>
+    <button type="submit" data-testid="career-follow-up-submit">Continue</button>
+  </form>
+  {% endif %}
+  {% if view.suggested_careers %}
+  <h3>Fixture career suggestions</h3>
+  <ul>
+    {% for career in view.suggested_careers %}
+    <li>
+      <form method="post" action="/career/select" hx-post="/career/select"
+        hx-target="#career-result">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="goal" value="{{ career }}">
+        <button type="submit" data-testid="career-select-{{ loop.index }}">{{ career }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if view.skills %}
+  <h3>Mapped skills (fixture data)</h3>
+  <ul>
+    {% for skill in view.skills %}
+    <li>{{ skill }}{% if skill in view.covered_skills %} — covered{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <form method="post" action="/career/skills" hx-post="/career/skills"
+    hx-target="#career-result" data-testid="skill-edit-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="skill-list">Edit skills (one per line)</label>
+    <textarea id="skill-list" name="skills" maxlength="1000"
+      data-testid="skill-list">{{ view.skills | join("\n") }}</textarea>
+    <button type="submit" data-testid="skill-edit-submit">Save skills</button>
+  </form>
+  {% else %}
+  <p>No skills are set. Add a goal or skills before requesting a plan.</p>
+  {% endif %}
+</div>

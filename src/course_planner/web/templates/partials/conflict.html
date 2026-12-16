@@ -1,0 +1,19 @@
+<section role="alert" data-testid="plan-conflict">
+  <h2>A constraint conflict needs a decision</h2>
+  <p>{{ view.summary }}</p>
+  <ul>
+    {% for option in view.options %}
+    <li>
+      {% if option.kind == "edit_skills" %}
+      <a href="/career">{{ option.label }}</a>
+      {% else %}
+      <form method="post" action="/plan/resolve" hx-post="/plan/resolve" hx-target="#plan-result">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="choice" value="{{ option.choice }}">
+        <button type="submit">{{ option.label }}</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Cornell Course Planner{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/vendor/htmx.min.js"></script>
+  </head>
+  <body>
+    <a href="#main">Skip to main content</a>
+    {% if request.app.state.fake_service_mode %}
+    <aside role="status" data-testid="fake-service-notice">
+      Development mode: service responses are fixtures and are not real recommendations or plans.
+    </aside>
+    {% endif %}
+    <nav aria-label="Main navigation">
+      <a href="/" data-testid="nav-home">Home</a>
+      <a href="/profile" data-testid="nav-profile">Profile</a>
+      <a href="/career" data-testid="nav-career">Career and skills</a>
+      <a href="/plan" data-testid="nav-plan">Plan</a>
+      <a href="/chat" data-testid="nav-chat">Chat</a>
+      <a href="/prerequisites/confirmed" data-testid="nav-confirmed">Confirmed prerequisites</a>
+      <a href="/health/deep" data-testid="nav-health">Health status</a>
+    </nav>
+    <main id="main">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

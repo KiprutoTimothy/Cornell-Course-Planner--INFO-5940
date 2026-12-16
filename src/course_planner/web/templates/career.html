@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Career and Skills{% endblock %}
+{% block content %}
+<h1>Career goal</h1>
+<form method="post" action="/career/goal" hx-post="/career/goal" hx-target="#career-result" data-testid="career-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label for="career-goal">Describe your career goal</label>
+  <input id="career-goal" name="goal" value="{{ career_goal }}" maxlength="500" required data-testid="career-goal">
+  <button type="submit" data-testid="career-submit">Map skills</button>
+</form>
+<section id="career-result" aria-live="polite"></section>
+{% if skills %}
+  {% include "partials/skills.html" %}
+{% endif %}
+
+<section aria-labelledby="compare-careers-heading">
+  <h2 id="compare-careers-heading">Compare careers</h2>
+  <form method="post" action="/career/compare" hx-post="/career/compare"
+    hx-target="#comparison-result" data-testid="career-compare-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="career-comparison-list">Enter two or three careers, one per line</label>
+    <textarea id="career-comparison-list" name="careers" maxlength="1500"
+      aria-describedby="career-comparison-help" data-testid="career-comparison-input"></textarea>
+    <p id="career-comparison-help">Comparison does not create course plans.</p>
+    <button type="submit" data-testid="career-compare-submit">Compare careers</button>
+  </form>
+  <section id="comparison-result" aria-live="polite"></section>
+</section>
+{% endblock %}

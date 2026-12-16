@@ -1,0 +1,27 @@
+<section aria-live="polite" data-testid="plan-result">
+  {% if view.message %}<p role="status">{{ view.message }}</p>{% endif %}
+  {% for term, courses in view.terms.items() %}
+  <h2>{{ term }}</h2>
+  {% if courses %}
+  <ul>
+    {% for course in courses %}
+    <li data-testid="planned-course-{{ loop.index }}">
+      <h3>{{ course.code }} — {{ course.title }} ({{ course.credits }} credits)</h3>
+      {% if course.skills %}<p>Skills: {{ course.skills | join(", ") }}</p>{% endif %}
+      {% if course.explanation %}<p>{{ course.explanation }}</p>{% endif %}
+      <p>Prerequisites: {{ course.prerequisite_status }}</p>
+      {% if course.offering_status %}<p>Offering: {{ course.offering_status }}</p>{% endif %}
+      {% if course.roster_url %}
+      <a href="{{ course.roster_url }}" rel="noopener noreferrer">Official Class Roster listing</a>
+      {% else %}
+      <p>Official course link unavailable.</p>
+      {% endif %}
+      <a href="/prerequisites/{{ course.code }}">Review prerequisites</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p>No courses planned.</p>{% endif %}
+  {% endfor %}
+  <p><a href="/export/markdown">Export plan as Markdown</a></p>
+  <p>{{ view.advisory }}</p>
+</section>

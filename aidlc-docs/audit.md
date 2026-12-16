@@ -372,3 +372,36 @@
 **Context**: CONSTRUCTION - Code Generation U3 APPROVED
 
 ---
+
+## Construction Resume (U2 Prerequisite Engine) - Request Received
+**Timestamp**: 2026-12-16T17:46:40Z
+**User Input**: "Cornell-Course-Planner--INFO-5940 its this one. pull the recent commits and complete the my part listed on teh Open units-of-work.md and you’ll find details there\"
+**AI Response**: "Pulled origin/main (fast-forward to 290bfa7, U3 construction). Read unit-of-work.md: Carey (Member 3) owns U2 Prerequisite Engine (C9 to C14). Read the rule details (functional-design.md, code-generation.md, PBT extension), the U2 component specs, requirements FR-1.9 and FR-5, stories US-1.4 and US-5.1 to US-5.3, the technical environment examples and PBT list, shared NFRs, and the U3 code summary (D9). Starting U2 Functional Design, then Code Generation, in one pass at the user's request."
+**Context**: CONSTRUCTION - U2 Prerequisite Engine, start
+
+---
+
+## Functional Design (U2 Prerequisite Engine) - Generated, Approval Prompt
+**Timestamp**: 2026-12-16T17:58:00Z
+**User Input**: (none - continuing from the request above)
+**AI Response**: "Created aidlc-docs/construction/plans/u2-prereq-engine-functional-design-plan.md with questions Q1 to Q10. Because the user asked for U2 to be completed in one pass on deadline day, each question's recommended option was applied as an AI interpretation that Carey can override (precedent: U3 Q2). Generated construction/u2-prereq-engine/functional-design/: domain-entities.md (rule model, PatternParse, ParseCheckResult, Verdict.assumptions, PrereqChain, Checklist; ClauseId format), business-rules.md (BR-COD, BR-PAT, BR-CLA, BR-CHK, BR-EVL, BR-CHN, BR-CKL, BR-ERR), business-logic-model.md (algorithms, flows, error handling, NFR-S-PERF-4 plus NFR-U2-1 and NFR-U2-2, 31 testable properties P-C9-1 to P-C14-5 with PBT categories, example cases per story, extension compliance). Mermaid validated, text alternatives included. No blocking findings. Approval requested from Carey together with the Code Generation review."
+**Context**: CONSTRUCTION - Functional Design U2, Steps 1 to 7; awaiting approval (Step 8)
+
+---
+
+## Code Generation (U2 Prerequisite Engine) - Generated, Approval Prompt
+**Timestamp**: 2026-12-16T18:09:28Z
+**User Input**: (none - continuing in the same pass)
+**AI Response**: "Created aidlc-docs/construction/plans/u2-prereq-engine-code-generation-plan.md (13 steps) and executed all steps, marking each [x]. Source in src/course_planner/prereq/: created codes.py, parser.py (C10), checks.py (C11), chain.py (C13), checklist.py (C14); modified evaluator.py and rules.py (C9, C12: clause ID format, Verdict.assumptions, evaluate_stored, rule helpers; evaluation logic unchanged) and __init__.py. Tests: tests/support/prereq_strategies.py; tests/unit/prereq/ (7 files, including timing tests and the U3 ChainBuilder adapter); tests/property/prereq/ (6 files, 31 properties). Results: ruff and format pass; mypy strict pass (17 files); pytest ci profile 277 passed (U3 132 unchanged, U2 145); prereq coverage 99% (gate 90%); stress 2,000 examples each on the chain, parser, checks, oracle, and normal-form properties passed. Design differences E1 to E7 and requests to U1, U3, U4, U5 are in construction/u2-prereq-engine/code/code-summary.md. NFR-2.2 (40-case agreement) waits on U5's runner. Nothing committed to git. Presented both completion messages to Carey: Request Changes or Continue to Next Stage."
+**Context**: CONSTRUCTION - Code Generation U2, Part 1 and Part 2 complete; awaiting approval of Functional Design and Code Generation
+
+---
+
+## Functional Design and Code Generation (U2 Prerequisite Engine) - Approval Received
+**Timestamp**: 2026-12-16T18:12:38Z
+**AI Prompt**: "Do you approve U2, and do you want me to commit these changes and push them to the team repo on GitHub?"
+**User Input**: "yes"
+**AI Response**: "Recorded Carey's approval of U2 Functional Design (including the AI-interpreted answers Q1 to Q10) and U2 Code Generation (functional-design.md Step 9, code-generation.md Step 16). Marked both complete in aidlc-state.md and checked plan Steps 8 and 9. Committing the U2 files and pushing to origin main, per the team's direct-to-main workflow (README section 9)."
+**Context**: CONSTRUCTION - Functional Design U2 APPROVED; Code Generation U2 APPROVED
+
+---

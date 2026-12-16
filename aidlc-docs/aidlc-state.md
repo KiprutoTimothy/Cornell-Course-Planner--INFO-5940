@@ -4,7 +4,7 @@
 - **Project Name**: Cornell AI Course Planning Agent
 - **Project Type**: Greenfield
 - **Start Date**: 2026-11-24T16:59:35Z
-- **Current Stage**: CONSTRUCTION - Code Generation (U3 Planner APPROVED; other units pending)
+- **Current Stage**: CONSTRUCTION - Code Generation (U3 Planner and U2 Prerequisite Engine APPROVED; other units pending)
 - **Team Size**: 5
 - **Hard Deadline**: 2026-12-16 (final project deadline)
 - **Input Document**: docs/vision.md
@@ -50,7 +50,7 @@
 ### 🟢 CONSTRUCTION PHASE
 - [ ] Functional Design - EXECUTE (per unit with business logic)
   - [ ] U1 Catalog Data (Addis)
-  - [ ] U2 Prerequisite Engine (Carey)
+  - [x] U2 Prerequisite Engine (Carey) - APPROVED 2026-12-16; Q1 to Q10 AI interpretations accepted by Carey (construction/u2-prereq-engine/functional-design/)
   - [x] U3 Planner (Timothy) - APPROVED 2026-12-10 (construction/u3-planner/functional-design/)
   - [ ] U4 Agent and Services (Revanth)
   - [ ] U5 Web and Evaluation (Erick)
@@ -59,7 +59,7 @@
 - [ ] Infrastructure Design - SKIP
 - [ ] Code Generation - EXECUTE
   - [ ] U1 Catalog Data (Addis)
-  - [ ] U2 Prerequisite Engine (Carey)
+  - [x] U2 Prerequisite Engine (Carey) - APPROVED 2026-12-16 (code summary: construction/u2-prereq-engine/code/code-summary.md)
   - [x] U3 Planner (Timothy) - APPROVED 2026-12-16 (code summary: construction/u3-planner/code/code-summary.md)
   - [ ] U4 Agent and Services (Revanth)
   - [ ] U5 Web and Evaluation (Erick)
@@ -70,11 +70,11 @@
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: Code Generation - U3 Planner complete; waiting on U1, U2, U4, U5
-- **Next Step**: Commit U3 code; contracts step reviews design differences D1 to D9 (Revanth, Carey); other units' Functional Design and Code Generation; then Build and Test
+- **Current Stage**: Code Generation - U3 Planner and U2 Prerequisite Engine complete; waiting on U1, U4, U5
+- **Next Step**: U2 committed; contracts step reviews design differences D1 to D9 (U3) and E1 to E7 (U2) (Revanth, Carey); other units' Functional Design and Code Generation; then Build and Test
 - **Status**: Hold lifted 2026-12-10 by Timothy (construction-resume-questions.md Q1:A). Started with U3 Functional Design (Q2, AI interpretation; Timothy can override).
 - **New requests to other units from U3 Functional Design**: U1 (Addis) `CatalogStore.similarity(text, code)` and the latest snapshot term; contracts step to adopt the U3 interface refinements (business-logic-model.md section 1). Credit-limit table dropped (NFR Q10:C, F4:A); U3 documents updated 2026-12-10
-- **Still open, in parallel**: Unit 0 model spike and contracts step (Revanth); shared NFR Requirements and NFR Design (Revanth, Erick); Functional Design for U1, U2, U4, U5 (owners); re-plan of Construction dates (resume Q3, unanswered)
+- **Still open, in parallel**: Unit 0 model spike and contracts step (Revanth); shared NFR Requirements and NFR Design (Revanth, Erick); Functional Design for U1, U4, U5 (owners); re-plan of Construction dates (resume Q3, unanswered)
 - **Open items**:
   - README.md section 8: Member 1 is Timothy, Member 3 is Carey (owner: Addis)
   - docs/technical-environment.md: update Example 2 and the PBT list for CR-1 (owner: Revanth)

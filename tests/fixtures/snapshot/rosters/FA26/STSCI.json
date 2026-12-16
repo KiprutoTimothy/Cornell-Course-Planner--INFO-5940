@@ -1,0 +1,8 @@
+{
+  "term":"FA26","subject":"STSCI",
+  "classes":[
+    {"code":"STSCI 2100","title":"Introduction to Statistics","description":"Descriptive and inferential statistics","credits":4,"terms_offered":["SP26","FA26"]},
+    {"code":"STSCI 4030","title":"Linear Models","description":"Regression and linear models","credits":4,"prerequisite_text":"STSCI 2100","terms_offered":["FA26"]},
+    {"code":"STSCI 5780","title":"Data Mining","description":"Machine learning and statistics","credits":4,"prerequisite_text":"STSCI 4030","terms_offered":["FA26"]}
+  ]
+}

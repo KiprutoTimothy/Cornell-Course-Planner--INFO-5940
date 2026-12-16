@@ -1,0 +1,8 @@
+{
+  "term":"FA26","subject":"ECE",
+  "classes":[
+    {"code":"ECE 2300","title":"Digital Logic and Computer Organization","description":"Digital circuits","credits":4,"terms_offered":["SP26","FA26"]},
+    {"code":"ECE 4750","title":"Computer Architecture","description":"Hardware architecture","credits":4,"prerequisite_text":"ECE 2300","terms_offered":["FA26"]},
+    {"code":"ECE 5740","title":"Reconfigurable Computing","description":"Hardware and embedded systems","credits":4,"prerequisite_text":"ECE 4750","terms_offered":["FA26"]}
+  ]
+}

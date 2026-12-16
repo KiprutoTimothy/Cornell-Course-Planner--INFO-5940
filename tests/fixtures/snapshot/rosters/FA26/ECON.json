@@ -1,0 +1,9 @@
+{
+  "term":"FA26","subject":"ECON",
+  "classes":[
+    {"code":"ECON 1110","title":"Introductory Microeconomics","description":"Microeconomics","credits":3,"terms_offered":["SP25","FA25","SP26","FA26"]},
+    {"code":"ECON 3130","title":"Probability and Statistics","description":"Economic statistics","credits":4,"prerequisite_text":"ECON 1110","terms_offered":["SP26","FA26"]},
+    {"code":"ECON 6180","title":"Applied Microeconometrics","description":"Graduate econometrics","credits":4,"prerequisite_text":"ECON 3130","terms_offered":["FA26"]},
+    {"code":"ECON 3040","title":"Intermediate Microeconomics","description":"Consumer theory","credits":4,"terms_offered":["SP26","FA26"]}
+  ]
+}

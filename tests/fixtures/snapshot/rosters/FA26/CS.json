@@ -1,0 +1,11 @@
+{
+  "term": "FA26",
+  "subject": "CS",
+  "classes": [
+    {"code":"CS 1110","title":"Introduction to Computing using Python","description":"Python programming","credits":4,"learning_outcomes":["write Python programs"],"prerequisite_text":"","terms_offered":["FA24","FA25","FA26"],"roster_url":"https://classes.cornell.edu/browse/roster/FA26/class/CS/1110"},
+    {"code":"CS 2110","title":"Object-Oriented Programming and Data Structures","description":"Java data structures","credits":4,"learning_outcomes":["implement data structures"],"prerequisite_text":"CS 1110","terms_offered":["SP25","FA25","SP26","FA26"],"roster_url":"https://classes.cornell.edu/browse/roster/FA26/class/CS/2110"},
+    {"code":"CS 4780","title":"Machine Learning","description":"Statistical machine learning","credits":4,"learning_outcomes":["train models"],"prerequisite_text":"CS 2110 and MATH 2940","terms_offered":["FA25","FA26"],"roster_url":"https://classes.cornell.edu/browse/roster/FA26/class/CS/4780"},
+    {"code":"CS 3110","title":"Data Structures and Functional Programming","description":"Functional programming","credits":4,"prerequisite_text":"CS 2110","terms_offered":["SP26","FA26"]},
+    {"code":"CS 2800","title":"Discrete Structures","description":"Discrete mathematics","credits":4,"terms_offered":["SP26","FA26"]}
+  ]
+}

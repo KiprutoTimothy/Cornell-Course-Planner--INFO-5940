@@ -1,0 +1,8 @@
+{
+  "term":"FA26","subject":"BTRY",
+  "classes":[
+    {"code":"BTRY 3010","title":"Biological Statistics","description":"Statistics for life sciences","credits":4,"terms_offered":["SP26","FA26"]},
+    {"code":"BTRY 4020","title":"Statistical Methods","description":"Applied biostatistics","credits":4,"prerequisite_text":"BTRY 3010","terms_offered":["FA26"]},
+    {"code":"BTRY 6010","title":"Statistical Methods I","description":"Graduate biostatistics","credits":4,"prerequisite_text":"BTRY 4020","terms_offered":["FA26"]}
+  ]
+}

@@ -6,7 +6,15 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 # Each unit adds its own runtime dependencies through the AI-DLC workflow.
 dependencies = [
+    "chromadb>=1,<2",
+    "fastembed>=0.7,<1",
+    "httpx>=0.28,<1",
     "pydantic>=2.9,<3",
+    "pydantic-settings>=2,<3",
+    "httpx>=0.28,<1",
+    "fastembed>=0.7,<1",
+    "chromadb>=1,<2",
+    "pydantic-settings>=2,<3",
 ]
 
 [dependency-groups]
@@ -49,4 +57,8 @@ explicit_package_bases = true
 
 [[tool.mypy.overrides]]
 module = ["course_planner.planner.*", "course_planner.prereq.*"]
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["course_planner.catalog.*", "course_planner.config"]
 strict = true

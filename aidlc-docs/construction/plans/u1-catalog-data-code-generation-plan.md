@@ -3,7 +3,7 @@
 **Stage**: CONSTRUCTION - Code Generation Part 1
 **Unit**: U1 Catalog Data
 **Owner**: Addis Sahle
-**Status**: Awaiting approval
+**Status**: Approved 2026-12-16
 **Stories**: US-3.1, US-10.1
 **Source artifacts**:
 - `aidlc-docs/inception/application-design/unit-of-work.md`
@@ -39,68 +39,68 @@ U1 also owns `scripts/ingest_roster.py`, `scripts/build_index.py`, and the share
 ## Generation Steps
 
 ### Step 1: Project and test setup
-- [ ] Create `pyproject.toml` for Python 3.12, `uv`, pytest, Hypothesis, pytest-cov, Ruff, mypy, and approved runtime dependencies.
-- [ ] Create `.gitignore`, `.env.example`, `src/course_planner/__init__.py`, `tests/`, and `scripts/`.
-- [ ] Configure test, coverage, Ruff, and mypy settings.
-- [ ] Add a minimal project smoke test.
+- [x] Create `pyproject.toml` for Python 3.12, `uv`, pytest, Hypothesis, pytest-cov, Ruff, mypy, and approved runtime dependencies.
+- [x] Create `.gitignore`, `.env.example`, `src/course_planner/__init__.py`, `tests/`, and `scripts/`.
+- [x] Configure test, coverage, Ruff, and mypy settings.
+- [x] Add a minimal project smoke test.
 
 ### Step 2: Implement C1 Settings
-- [ ] Create `src/course_planner/config.py`.
-- [ ] Implement all approved settings from the technical environment.
-- [ ] Implement `active_model`, settings validation, startup-safe failures, and `get_settings()`.
-- [ ] Add unit tests for defaults, fallback selection, and invalid values.
+- [x] Create `src/course_planner/config.py`.
+- [x] Implement all approved settings from the technical environment.
+- [x] Implement `active_model`, settings validation, startup-safe failures, and `get_settings()`.
+- [x] Add unit tests for defaults, fallback selection, and invalid values.
 
 ### Step 3: Implement C6 Course Codes
-- [ ] Create `src/course_planner/catalog/codes.py`.
-- [ ] Implement normalization, list parsing, free-text extraction, level derivation, and `InvalidCourseCodeError.public_message`.
-- [ ] Enforce the `^[A-Z]{2,5} \d{4}$` format and a maximum of 80 pasted codes.
-- [ ] Add example tests and Hypothesis normalization/idempotence properties.
+- [x] Create `src/course_planner/catalog/codes.py`.
+- [x] Implement normalization, list parsing, free-text extraction, level derivation, and `InvalidCourseCodeError.public_message`.
+- [x] Enforce the `^[A-Z]{2,5} \d{4}$` format and a maximum of 80 pasted codes.
+- [x] Add example tests and Hypothesis normalization/idempotence properties.
 
 ### Step 4: Implement C3 snapshot and C2 roster data access
-- [ ] Create snapshot Pydantic records and `src/course_planner/catalog/snapshot.py`.
-- [ ] Implement committed snapshot save/load operations and resume support.
-- [ ] Create `src/course_planner/catalog/roster.py`.
-- [ ] Implement throttled asynchronous roster fetches, 10-second timeouts, fixed retries, and resumable subject fetches.
-- [ ] Add unit tests with a mocked HTTP client and a temporary snapshot.
+- [x] Create snapshot Pydantic records and `src/course_planner/catalog/snapshot.py`.
+- [x] Implement committed snapshot save/load operations and resume support.
+- [x] Create `src/course_planner/catalog/roster.py`.
+- [x] Implement throttled asynchronous roster fetches, 10-second timeouts, fixed retries, and resumable subject fetches.
+- [x] Add unit tests with a mocked HTTP client and a temporary snapshot.
 
 ### Step 5: Implement C5 Catalog Store
-- [ ] Create `src/course_planner/catalog/store.py`.
-- [ ] Implement SQLite reads for course lookup, course sets, offering terms, rules, forbidden overlaps, and subjects.
-- [ ] Use parameterized queries only.
-- [ ] Create `get_catalog()` as a FastAPI-compatible dependency.
-- [ ] Add unit tests against an in-memory or temporary SQLite database.
+- [x] Create `src/course_planner/catalog/store.py`.
+- [x] Implement SQLite reads for course lookup, course sets, offering terms, rules, forbidden overlaps, and subjects.
+- [x] Use parameterized queries only.
+- [x] Create `get_catalog()` as a FastAPI-compatible dependency.
+- [x] Add unit tests against an in-memory or temporary SQLite database.
 
 ### Step 6: Implement C4 Index Builder
-- [ ] Create `src/course_planner/catalog/index.py`.
-- [ ] Implement SQLite schema creation and FTS5 population.
-- [ ] Implement Chroma collection creation with explicit FastEmbed vectors and collection metadata.
-- [ ] Implement the embedding-model startup mismatch check.
-- [ ] Add focused tests using temporary directories and fake embedders/collections where appropriate.
+- [x] Create `src/course_planner/catalog/index.py`.
+- [x] Implement SQLite schema creation and FTS5 population.
+- [x] Implement Chroma collection creation with explicit FastEmbed vectors and collection metadata.
+- [x] Implement the embedding-model startup mismatch check.
+- [x] Add focused tests using temporary directories and fake embedders/collections where appropriate.
 
 ### Step 7: Implement C7 Hybrid Search
-- [ ] Create `src/course_planner/catalog/search.py`.
-- [ ] Implement FTS5 keyword ranking, vector ranking, reciprocal-rank-fusion merging, level filtering, and vector-hit SQLite rechecking.
-- [ ] Implement a pure `rrf_merge(*ranked, k=60)`.
-- [ ] Add example tests and Hypothesis properties for stable, unique, ranked fusion output.
+- [x] Create `src/course_planner/catalog/search.py`.
+- [x] Implement FTS5 keyword ranking, vector ranking, reciprocal-rank-fusion merging, level filtering, and vector-hit SQLite rechecking.
+- [x] Implement a pure `rrf_merge(*ranked, k=60)`.
+- [x] Add example tests and Hypothesis properties for stable, unique, ranked fusion output.
 
 ### Step 8: Implement C8 Grounding Check
-- [ ] Create `src/course_planner/catalog/grounding.py`.
-- [ ] Implement catalog-backed code filtering and structured fabrication-event logging.
-- [ ] Ensure unknown codes are dropped and no profile content or student text is logged.
-- [ ] Add unit tests for known, unknown, duplicate, and empty code inputs.
+- [x] Create `src/course_planner/catalog/grounding.py`.
+- [x] Implement catalog-backed code filtering and structured fabrication-event logging.
+- [x] Ensure unknown codes are dropped and no profile content or student text is logged.
+- [x] Add unit tests for known, unknown, duplicate, and empty code inputs.
 
 ### Step 9: Build scripts and fixture catalog
-- [ ] Add `scripts/ingest_roster.py` for snapshot refresh and resume behavior.
-- [ ] Add `scripts/build_index.py` that rebuilds SQLite, FTS5, and Chroma in one command.
-- [ ] Add `tests/fixtures/snapshot/` with enough course records for U1-U5 integration tests.
-- [ ] Include representative level, subject, offering, and prerequisite cases.
-- [ ] Add script-level smoke tests using fixtures rather than the network.
+- [x] Add `scripts/ingest_roster.py` for snapshot refresh and resume behavior.
+- [x] Add `scripts/build_index.py` that rebuilds SQLite, FTS5, and Chroma in one command.
+- [x] Add `tests/fixtures/snapshot/` with enough course records for U1-U5 integration tests.
+- [x] Include representative level, subject, offering, and prerequisite cases.
+- [x] Add script-level smoke tests using fixtures rather than the network.
 
 ### Step 10: Verification and documentation
-- [ ] Run Ruff, mypy for deterministic modules, pytest, Hypothesis tests, and pytest-cov.
-- [ ] Target at least 90% line coverage for `src/course_planner/catalog`.
-- [ ] Add `aidlc-docs/construction/u1-catalog-data/code/implementation-summary.md`.
-- [ ] Record PBT, security, and resiliency compliance in the summary.
+- [x] Run Ruff, mypy for deterministic modules, pytest, Hypothesis tests, and pytest-cov.
+- [x] Target at least 90% line coverage for `src/course_planner/catalog`.
+- [x] Add `aidlc-docs/construction/u1-catalog-data/code/implementation-summary.md`.
+- [x] Record PBT, security, and resiliency compliance in the summary.
 
 ## PBT Requirements
 

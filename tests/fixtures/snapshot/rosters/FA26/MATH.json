@@ -1,0 +1,9 @@
+{
+  "term":"FA26","subject":"MATH",
+  "classes":[
+    {"code":"MATH 2940","title":"Linear Algebra for Engineers","description":"Linear algebra matrices","credits":4,"prerequisite_text":"","terms_offered":["SP25","FA25","SP26","FA26"]},
+    {"code":"MATH 1920","title":"Multivariable Calculus for Engineers","description":"Calculus","credits":4,"prerequisite_text":"","terms_offered":["SP25","FA25","SP26","FA26"]},
+    {"code":"MATH 4710","title":"Basic Probability","description":"Probability and statistics","credits":4,"prerequisite_text":"MATH 2940","terms_offered":["FA26"]},
+    {"code":"MATH 2220","title":"Multivariable Calculus","description":"Calculus of several variables","credits":4,"terms_offered":["SP26","FA26"]}
+  ]
+}

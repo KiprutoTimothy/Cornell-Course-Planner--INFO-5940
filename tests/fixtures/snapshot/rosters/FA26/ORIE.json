@@ -1,0 +1,9 @@
+{
+  "term":"FA26","subject":"ORIE",
+  "classes":[
+    {"code":"ORIE 3150","title":"Financial and Managerial Accounting","description":"Operations and accounting","credits":4,"terms_offered":["SP26","FA26"]},
+    {"code":"ORIE 4740","title":"Simulation Modeling","description":"Stochastic simulation","credits":4,"prerequisite_text":"ORIE 3500","terms_offered":["FA26"]},
+    {"code":"ORIE 5580","title":"Data Science for Operations","description":"Optimization and data science","credits":4,"prerequisite_text":"MATH 2940","terms_offered":["FA26"]},
+    {"code":"ORIE 3500","title":"Engineering Probability and Statistics","description":"Random processes","credits":4,"terms_offered":["SP26","FA26"]}
+  ]
+}

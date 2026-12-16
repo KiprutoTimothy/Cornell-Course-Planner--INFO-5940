@@ -1,0 +1,9 @@
+{
+  "term":"FA26","subject":"INFO",
+  "classes":[
+    {"code":"INFO 1300","title":"Introductory Design and Programming for the Web","description":"Web design","credits":4,"prerequisite_text":"","terms_offered":["SP26","FA26"]},
+    {"code":"INFO 2950","title":"Introduction to Data Science","description":"Data science and statistics","credits":4,"prerequisite_text":"INFO 1300","terms_offered":["SP25","FA25","SP26","FA26"]},
+    {"code":"INFO 4320","title":"Information Technology and User Experience","description":"UX research and product design","credits":4,"prerequisite_text":"INFO 2450 or permission of instructor","terms_offered":["FA26"]},
+    {"code":"INFO 2450","title":"Communication and Technology","description":"Human-computer interaction","credits":4,"terms_offered":["SP26","FA26"]}
+  ]
+}

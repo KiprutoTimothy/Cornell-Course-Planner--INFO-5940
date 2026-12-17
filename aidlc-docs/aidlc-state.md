@@ -48,30 +48,31 @@
 - [x] Units Generation - APPROVED (5 units: U1 Addis, U2 Carey, U3 Timothy, U4 Revanth, U5 Erick)
 
 ### 🟢 CONSTRUCTION PHASE
-- [ ] Functional Design - EXECUTE (per unit with business logic)
-  - [ ] U1 Catalog Data (Addis) - implementation complete; awaiting code review approval
+- [x] Functional Design - EXECUTE (per unit with business logic) - all 5 units done
+  - [x] U1 Catalog Data (Addis) - no separate Functional Design run; went straight to Code Generation (reported complete by Timothy 2026-12-17)
   - [x] U2 Prerequisite Engine (Carey) - APPROVED 2026-12-16; Q1 to Q10 AI interpretations accepted by Carey (construction/u2-prereq-engine/functional-design/)
   - [x] U3 Planner (Timothy) - APPROVED 2026-12-10 (construction/u3-planner/functional-design/)
   - [x] U4 Agent and Services (Revanth) - APPROVED 2026-12-16 (construction/u4-agent/functional-design/)
   - [x] U5 Web and Evaluation (Erick) - Functional Design approved 2026-12-16
 - [x] NFR Requirements - EXECUTE (shared, system-wide) - APPROVED 2026-12-10 (construction/shared/nfr-requirements/)
 - [x] NFR Design - EXECUTE (shared, system-wide) - APPROVED 2026-12-10 (construction/shared/nfr-design/)
-- [ ] Infrastructure Design - SKIP
-- [ ] Code Generation - EXECUTE
-  - [ ] U1 Catalog Data (Addis) - implementation complete; awaiting code review approval
+- [x] Infrastructure Design - SKIPPED
+- [x] Code Generation - EXECUTE - all 5 units done (merged on main, ce2e063)
+  - [x] U1 Catalog Data (Addis) - COMPLETE 2026-12-17 per Timothy's report (no explicit approval entry from Addis in audit.md; plan: construction/plans/u1-catalog-data-code-generation-plan.md)
   - [x] U2 Prerequisite Engine (Carey) - APPROVED 2026-12-16 (code summary: construction/u2-prereq-engine/code/code-summary.md)
   - [x] U3 Planner (Timothy) - APPROVED 2026-12-16 (code summary: construction/u3-planner/code/code-summary.md)
   - [x] U4 Agent and Services (Revanth) - APPROVED 2026-12-16 (code summary: construction/u4-agent/code/code-summary.md)
   - [x] U5 Web and Evaluation (Erick) - fake-backed web journeys, evaluation fixtures/reporting, export, Docker setup, tests, and setup documentation complete; real-U4 integration and outcome evaluation remain pending
-- [ ] Build and Test - EXECUTE
+- [ ] Build and Test - IN PROGRESS (instructions written; U4 to U5 integration done 2026-12-17; live-model checks outstanding)
 
 ### 🟡 OPERATIONS PHASE
 - [ ] Operations - PLACEHOLDER
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: Build and Test; U5 local fake-backed verification is complete, while the project-wide stage is not complete.
-- **Next Step**: Integrate U4's real services, then run the real MVP journeys and outcome evaluation.
+- **Current Stage**: Build and Test; web app wired to the real U1 to U4 services (plan: construction/plans/u4-u5-integration-plan.md); project-wide stage not complete.
+- **Next Step**: Build the real roster index and run both MVP journeys and the evaluation against a live model; disposition the eight ChromaDB/orjson audit findings; DR-1 to DR-8 drills; human accessibility review; rebuild and smoke-test the Docker image.
+- **Integration check (2026-12-17)**: 555 passed, 3 deselected (llm marker); ruff, format, mypy clean (74 files). U1 Chroma filter bug fixed (review: Addis); U4 code normalization differs from U1 (review: Revanth).
 - **U5 verification**: 336 tests passed; coverage 95.42% overall (catalog 91%, prerequisites 99%, planner 98%); Ruff, scoped formatting, mypy, Docker image build, Compose validation, and container `/health` smoke test passed.
 - **U5 blockers**: CI-pinned dependency audit reports eight ChromaDB/orjson findings without reported fix versions; real-service outcomes are unmeasured; DR-1 through DR-8 laptop drills and human accessibility review remain outstanding.
-- **Other unit status**: U1 code is complete and awaiting review; U4 services are still pending. U2 and U3 remain approved as recorded above.
+- **Other unit status**: U1 to U4 complete and merged on main; U4 services are connected to the web layer through web/real_services.py and web/composition.py.

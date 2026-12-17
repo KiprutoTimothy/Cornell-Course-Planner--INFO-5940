@@ -670,3 +670,28 @@ next we wil need to check - Open units-of-work.md and you'll find details there 
 **Context**: CONSTRUCTION - Build and Test, local container runtime verification
 
 ---
+
+## Construction Progress - U5 Merged, All Units Complete
+**Timestamp**: 2026-12-17T01:09:52Z
+**User Input**: "U5 has now been added"
+**AI Response**: "Fetched origin: main at ce2e063 (Merge U4 and U5 implementations) includes U5 (076d41c). The merge restored older state-file lines and dropped the earlier uncommitted entry for 'U1 to U4 have been completed and waiting on U5.' (Timothy, 2026-12-17), so U1 is marked complete again on Timothy's report. Ran checks on merged main: pytest (ci profile) 545 passed, 3 deselected; ruff clean; mypy clean on 71 files. Found that web/dependencies.py still returns U5 fake services and the Docker CMD serves the app in fake mode, so U4 is not yet connected to the web layer. Updated aidlc-state.md: Functional Design and Code Generation complete for all 5 units; Build and Test in progress, with the integration gap, eight ChromaDB/orjson audit findings, DR-1 to DR-8 drills, MVP journeys, outcome metrics, and accessibility review outstanding."
+**Context**: CONSTRUCTION - Code Generation complete (all units); Build and Test in progress
+
+---
+
+## Build and Test - U4 to U5 Integration Requested
+**Timestamp**: 2026-12-17T01:12:50Z
+**AI Prompt**: "Should I start on item 1 and write the code that connects U4's real services to the web app and makes the real services the default?"
+**User Input**: "yes, wire U4's real services into the web app"
+**AI Response**: "Compared U5's web Protocols with U4's services: U4 returns (new_state, view) on an immutable SessionState with its own view models; U1 SearchHit lacks fields U4's SearchPort reads; no real ExportService exists; Docker serves the fake app. Created aidlc-docs/construction/plans/u4-u5-integration-plan.md (adapter layer in web/real_services.py, composition root web/composition.py, production factory web/main.py as the Docker default with COURSE_PLANNER_FAKE_SERVICES=1 opt-out, session removal hooks for RevisionService.end_session, no U1 to U4 source changes). Starting the steps."
+**Context**: CONSTRUCTION - Build and Test, integration step
+
+---
+
+## Build and Test - U4 to U5 Integration Complete
+**Timestamp**: 2026-12-17T01:23:54Z
+**User Input**: (none - executing the integration plan approved by "yes, wire U4's real services into the web app")
+**AI Response**: "Completed Steps 1 to 7 of u4-u5-integration-plan.md and marked them [x]. Added SessionStore removal hooks and SessionState.agent_state (web/session.py); web/real_services.py (six adapters over U4, state stored only on success, view conversion, public error messages, follow-up answers, relax choices, yes/no confirmation of pending profile changes, real Markdown export); web/composition.py (builds U1 store/search/grounding, U2 build_chain/build_checklist, U4 gateway/mapper/services; search adapter adds course fields; startup fails with build instructions if the index is missing); web/main.py create_production_app (real by default, COURSE_PLANNER_FAKE_SERVICES=1 for fakes); create_app startup_tasks for model warm-up; Dockerfile now runs the factory and copies data/reviewed_skills; template labels no longer say fixture. Integration found a U1 bug: the Chroma level filter used two operators in one expression, so every real vector search failed; fixed in catalog/search.py with a regression test (owner Addis to review). U4's normalize_code rejects 'cs1110', which U1 accepts; the adapter normalizes with U1 first (owner Revanth to decide). Tests: tests/integration/test_real_services.py (10 tests on real U1 to U4 with a scripted model). Full suite 555 passed, 3 deselected; ruff, format, mypy clean. Updated build-and-test-summary.md, build-instructions.md, integration-test-instructions.md, README.md, aidlc-state.md. Docker image not rebuilt. Nothing committed."
+**Context**: CONSTRUCTION - Build and Test, integration step complete
+
+---

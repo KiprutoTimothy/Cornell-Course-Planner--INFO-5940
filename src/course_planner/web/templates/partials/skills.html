@@ -13,7 +13,7 @@
   </form>
   {% endif %}
   {% if view.suggested_careers %}
-  <h3>Fixture career suggestions</h3>
+  <h3>Suggested careers</h3>
   <ul>
     {% for career in view.suggested_careers %}
     <li>
@@ -28,7 +28,7 @@
   </ul>
   {% endif %}
   {% if view.skills %}
-  <h3>Mapped skills (fixture data)</h3>
+  <h3>Mapped skills</h3>
   <ul>
     {% for skill in view.skills %}
     <li>{{ skill }}{% if skill in view.covered_skills %} — covered{% endif %}</li>

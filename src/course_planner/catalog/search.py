@@ -56,8 +56,9 @@ class HybridSearch:
             result = self.collection.query(
                 query_embeddings=vectors,
                 n_results=top_k * 3,
+                # Chroma allows one operator per expression, so the range needs "$and".
                 where={
-                    "level": {"$gte": min_level, "$lte": max_level},
+                    "$and": [{"level": {"$gte": min_level}}, {"level": {"$lte": max_level}}],
                 },
             )
             ids = result.get("ids", [])

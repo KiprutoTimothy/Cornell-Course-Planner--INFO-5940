@@ -2,6 +2,7 @@ import asyncio
 import secrets
 import time
 from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
 
@@ -34,6 +35,8 @@ class SessionState:
     confirmed_courses: set[str] = field(default_factory=set)
     confirmed_clauses: dict[str, set[str]] = field(default_factory=dict)
     pending_conflict_choices: set[str] = field(default_factory=set)
+    # Real-service mode: U4's immutable SessionState for this session (set by web.real_services).
+    agent_state: object | None = None
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
 
@@ -42,6 +45,14 @@ class SessionStore:
         self.max_sessions = max_sessions
         self.idle_timeout_s = idle_timeout_s
         self._sessions: OrderedDict[str, SessionState] = OrderedDict()
+        # Called with the session id whenever a session is removed (U4 RevisionService.end_session).
+        self.on_remove: list[Callable[[str], None]] = []
+
+    def _remove(self, session_id: str) -> None:
+        self._sessions.pop(session_id, None)
+        chat_rate_limiter.forget(session_id)
+        for hook in self.on_remove:
+            hook(session_id)
 
     def touch(self, session: SessionState) -> None:
         session.last_active_at = time.monotonic()
@@ -55,8 +66,7 @@ class SessionStore:
             if now - state.last_active_at >= self.idle_timeout_s and not state.lock.locked()
         ]
         for session_id in expired:
-            self._sessions.pop(session_id, None)
-            chat_rate_limiter.forget(session_id)
+            self._remove(session_id)
 
     def get_or_create(self, request: Request, response: Response) -> SessionState:
         self.evict_expired()
@@ -77,8 +87,7 @@ class SessionStore:
                         status_code=503,
                         detail="All session slots are currently busy",
                     )
-                self._sessions.pop(evictable_id)
-                chat_rate_limiter.forget(evictable_id)
+                self._remove(evictable_id)
             session_id = secrets.token_urlsafe(32)
             state = SessionState(session_id=session_id, csrf_token=secrets.token_urlsafe(32))
             self._sessions[session_id] = state
@@ -100,8 +109,7 @@ class SessionStore:
         return state
 
     def clear(self, session_id: str) -> None:
-        self._sessions.pop(session_id, None)
-        chat_rate_limiter.forget(session_id)
+        self._remove(session_id)
 
 
 async def acquire_session_lock(session: SessionState) -> bool:

@@ -1,7 +1,8 @@
-from collections.abc import AsyncIterator, Callable, Mapping
+import asyncio
+from collections.abc import AsyncIterator, Callable, Coroutine, Mapping, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -42,7 +43,9 @@ def create_app(
     service_overrides: Mapping[Callable[..., object], Callable[..., object]] | None = None,
     *,
     fake_service_mode: bool = True,
+    startup_tasks: Sequence[Callable[[], Coroutine[Any, Any, None]]] = (),
 ) -> FastAPI:
+    """Build the app. `startup_tasks` run in the background after startup (model warm-up)."""
     overrides = dict(service_overrides or {})
 
     @asynccontextmanager
@@ -65,7 +68,10 @@ def create_app(
                 )
             health_service = cast(HealthService, overrides[get_health_service]())
             health_service.startup_check()
+        running: list[asyncio.Task[None]] = [asyncio.create_task(t()) for t in startup_tasks]
         yield
+        for task in running:
+            task.cancel()
 
     app = FastAPI(
         title="Cornell Course Planner",

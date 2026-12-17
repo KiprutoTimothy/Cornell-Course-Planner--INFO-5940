@@ -12,7 +12,7 @@ Every recommendation comes with a short explanation and a link to the official C
  
 > **Advisory only.** This tool does not check graduation requirements and is not an official degree audit. Always confirm your plan with your academic advisor.
  
-**Project status:** U5's fake-backed web journeys, security/accessibility checks, and evaluation fixtures are implemented. Real U4 integration and outcome metrics remain blocked on U4 services. The dependency audit also reports unresolved upstream ChromaDB/orjson advisories; do not treat the current build as security-cleared. See [`aidlc-docs/aidlc-state.md`](aidlc-docs/aidlc-state.md).
+**Project status:** All five units are implemented and the web app runs on the real U1 to U4 services (fake services only with `COURSE_PLANNER_FAKE_SERVICES=1`). Outcome metrics against a live model are not measured yet. The dependency audit also reports unresolved upstream ChromaDB/orjson advisories; do not treat the current build as security-cleared. See [`aidlc-docs/aidlc-state.md`](aidlc-docs/aidlc-state.md).
 
 **Coding agent:** Claude Code, following AI-DLC v1.0.1 (rules in [`CLAUDE.md`](CLAUDE.md) and [`.aidlc-rule-details/`](.aidlc-rule-details/)).
  
@@ -288,10 +288,20 @@ Application code will be added at the repository root during Construction (never
 ```bash
 cp .env.example .env
 uv sync --frozen
-uv run uvicorn course_planner.web.app:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000`. Until U4 services are integrated, the app clearly labels all service responses as development fixtures; they are not real recommendations or plans.
+The served app uses the real services (U1 catalog and search, U2 prerequisites, U3 planner, U4 agent). It needs the catalog index and a running model:
+
+```bash
+uv run python scripts/ingest_roster.py   # once: download the roster snapshot
+uv run python scripts/build_index.py     # once: build data/index (SQLite + Chroma)
+ollama serve                             # the model runtime; pull the model in .env first
+uv run uvicorn --factory course_planner.web.main:create_production_app --host 127.0.0.1 --port 8000
+```
+
+Startup stops with build instructions if `data/index` is missing. To run the web shell without an index or a model, set `COURSE_PLANNER_FAKE_SERVICES=1`; all responses are then labeled development fixtures, not plans.
+
+Open `http://127.0.0.1:8000`.
 
 ### Docker setup
 

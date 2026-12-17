@@ -6,6 +6,7 @@ from course_planner.evaluation.cases import (
     load_prerequisite_cases,
     load_profiles,
 )
+from course_planner.evaluation.live import LiveResult, prerequisite_agreement
 from course_planner.evaluation.report import EvaluationReport, utc_evaluation_time
 
 CORE_SUBJECTS = frozenset({"CS", "INFO", "ORIE", "STSCI", "MATH", "ECE", "BTRY", "ECON"})
@@ -14,7 +15,9 @@ CORE_SUBJECTS = frozenset({"CS", "INFO", "ORIE", "STSCI", "MATH", "ECE", "BTRY",
 def run_evaluation(
     profile_path: Path,
     prerequisite_case_path: Path,
+    live: LiveResult | None = None,
 ) -> EvaluationReport:
+    """Validate the cases, measure prerequisite agreement, and add live metrics if given."""
     profiles = load_profiles(profile_path)
     cases = load_prerequisite_cases(prerequisite_case_path)
 
@@ -30,6 +33,16 @@ def run_evaluation(
     reviewed_case_count = sum(case.reviewer is not None for case in cases)
     unreviewed = len(cases) - reviewed_case_count
 
+    agreement, wrong = prerequisite_agreement(cases)
+    details = f"\nPrerequisite cases that disagree: {', '.join(wrong) or 'none'}\n"
+    if live is None:
+        status = "Prerequisite agreement measured; live metrics not run (use --live)."
+    else:
+        status = f"Live run: {len(live.plans)} of {len(profiles)} profiles produced a plan."
+        details += live.markdown()
+    if unreviewed:
+        status += f" {unreviewed} prerequisite cases are not reviewed."
+
     settings = get_settings()
     return EvaluationReport(
         evaluated_at=utc_evaluation_time(),
@@ -37,18 +50,15 @@ def run_evaluation(
         profile_count=len(profiles),
         prerequisite_case_count=len(cases),
         reviewed_case_count=reviewed_case_count,
-        fabricated_course_count=None,
-        prerequisite_agreement_percent=None,
-        plan_validity_percent=None,
-        explanation_coverage_percent=None,
-        recommendation_relevance_percent=None,
-        median_first_plan_seconds=None,
+        fabricated_course_count=live.fabricated() if live else None,
+        prerequisite_agreement_percent=agreement,
+        plan_validity_percent=live.validity_percent() if live else None,
+        explanation_coverage_percent=live.coverage_percent() if live else None,
+        recommendation_relevance_percent=None,  # NFR-2.5: two human reviewers
+        median_first_plan_seconds=live.median_seconds() if live else None,
         unreviewed_case_count=unreviewed,
-        blocked_reason=(
-            "Awaiting real U4 service integration; no outcome metrics run."
-            if unreviewed == 0
-            else "Awaiting reviewed cases and real U4 service integration; no outcome metrics run."
-        ),
+        blocked_reason=status,
+        details=details,
     )
 
 

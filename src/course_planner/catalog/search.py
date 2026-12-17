@@ -1,3 +1,4 @@
+import re
 from collections import defaultdict
 from collections.abc import Sequence
 from typing import Protocol
@@ -38,17 +39,19 @@ class HybridSearch:
         db = self.catalog.db_path
         import sqlite3
 
-        with sqlite3.connect(db) as connection:
-            rows = connection.execute(
-                """
-                SELECT code FROM course_fts
-                WHERE course_fts MATCH ?
-                ORDER BY bm25(course_fts)
-                LIMIT ?
-                """,
-                (text.replace('"', ""), top_k * 3),
-            ).fetchall()
-            keyword = [str(row[0]) for row in rows]
+        match = fts_query(text)
+        if match:
+            with sqlite3.connect(db) as connection:
+                rows = connection.execute(
+                    """
+                    SELECT code FROM course_fts
+                    WHERE course_fts MATCH ?
+                    ORDER BY bm25(course_fts)
+                    LIMIT ?
+                    """,
+                    (match, top_k * 3),
+                ).fetchall()
+                keyword = [str(row[0]) for row in rows]
         embed = getattr(self.embedder, "embed", None)
         vectors = embed([text]) if callable(embed) else []
         vector: list[str] = []
@@ -80,6 +83,15 @@ class HybridSearch:
             if len(hits) >= top_k:
                 break
         return hits
+
+
+def fts_query(text: str) -> str:
+    """Each word as a quoted FTS5 term, joined by OR.
+
+    Raw text is FTS5 query syntax: "problem-solving" reads as a column filter and fails.
+    """
+    words = re.findall(r"\w+", text.lower())[:32]
+    return " OR ".join(f'"{word}"' for word in dict.fromkeys(words))
 
 
 def rrf_merge(*ranked: Sequence[str], k: int = 60) -> list[str]:

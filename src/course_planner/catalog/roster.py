@@ -34,25 +34,37 @@ class RosterClient:
         raise RuntimeError("unreachable")
 
     async def list_terms(self) -> list[str]:
-        response = await self._throttled_get(f"{self.base_url}/config/terms.json")
+        """Fall and spring terms, newest first (the planner uses only SP and FA terms).
+
+        The Class Roster API lists terms at `/config/rosters.json` as `data.rosters[].slug`.
+        """
+        response = await self._throttled_get(f"{self.base_url}/config/rosters.json")
         payload: Any = response.json()
-        if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+        data = payload.get("data") if isinstance(payload, dict) else None
+        items = data.get("rosters") if isinstance(data, dict) else data
+        if not isinstance(items, list):
             raise ValueError("unexpected terms response")
-        terms = [str(item) for item in payload["data"] if isinstance(item, str)]
-        season_order = {"SP": 0, "SU": 1, "FA": 2}
+        terms = [
+            str(item.get("slug") if isinstance(item, dict) else item)
+            for item in items
+            if isinstance(item, (dict, str))
+        ]
+        season_order = {"SP": 0, "FA": 2}
 
         def sort_key(term: str) -> tuple[int, int]:
-            match = re.fullmatch(r"(SP|SU|FA)(\d{2})", term)
-            if match is None:
-                return (0, 0)
+            match = re.fullmatch(r"(SP|FA)(\d{2})", term)
+            assert match is not None
             return (int(match.group(2)), season_order[match.group(1)])
 
-        return sorted(set(terms), key=sort_key, reverse=True)
+        planned = {t for t in terms if re.fullmatch(r"(SP|FA)\d{2}", t)}
+        return sorted(planned, key=sort_key, reverse=True)
 
     async def fetch_subject(self, term: str, subject: str) -> RawRosterResponse:
         url = f"{self.base_url}/search/classes.json?roster={term}&subject={subject}"
         response = await self._throttled_get(url)
         payload = response.json()
-        if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+        data = payload.get("data") if isinstance(payload, dict) else None
+        classes = data.get("classes") if isinstance(data, dict) else data  # real API: data.classes
+        if not isinstance(classes, list):
             raise ValueError("unexpected roster response")
-        return RawRosterResponse(term=term, subject=subject, classes=payload["data"])
+        return RawRosterResponse(term=term, subject=subject, classes=classes)

@@ -20,7 +20,7 @@ from langgraph.prebuilt import ToolNode, tools_condition
 from course_planner.agent.config import AgentConfig
 from course_planner.agent.errors import ModelOutputError, ModelUnavailableError
 from course_planner.agent.gateway import LLMGateway
-from course_planner.agent.models import ExplanationBatch, TermAssignment
+from course_planner.agent.models import Assignment, ExplanationBatch, TermAssignment
 from course_planner.agent.ports import CatalogReader, GroundingPort, SearchHitInfo, SearchPort
 from course_planner.agent.prompt_library import load_prompt
 from course_planner.planner import (
@@ -34,18 +34,21 @@ from course_planner.planner import (
     Violation,
     annotate_plan,
     fix_plan,
+    offering_status,
     placeable_terms,
     plan_terms,
     rank_candidates,
     validate_plan,
 )
-from course_planner.planner.models import term_type
+from course_planner.planner.models import TermType, term_type
 from course_planner.planner.validator import rule_codes
 from course_planner.prereq import Status
 
 SEARCH_TOP_K = 10
-MAX_PICKED = 15  # BR-PLN-4
+PICKED_PER_TERM = 5  # BR-PLN-4: a full-time load is 4 to 5 courses a term
+MAX_PICKED = PICKED_PER_TERM * 4  # the 4-term horizon (FR-6.1)
 RECURSION_LIMIT = 25
+REPICK_ROUNDS = 3  # BR-PLN-11: re-picks after the Fixer cannot place picked courses
 _CODE_IN_TEXT = re.compile(r"\b[A-Z]{2,5} \d{4}\b")
 
 
@@ -87,22 +90,53 @@ def pick_courses(
     profile: StudentProfile,
     catalog: CatalogReader,
     chain_builder: ChainBuilder,
+    exclude: frozenset[str] = frozenset(),
 ) -> list[str]:
     """BR-PLN-4: code chooses the courses to place, in rank order.
 
     Picks until credits reach the middle of the credit range in every placeable term, so the
     Fixer has slack to meet each term's minimum. A course comes with its missing prerequisite
     chain and its untaken corequisites (change 2026-12-16, business-rules.md BR-PLN-4).
+
+    Change 2026-12-17 (Build and Test, live run): at most 5 courses per placeable term (was
+    15 in total, which stopped every 12-credit, 4-term profile just above the minimum), and
+    picking goes on past the total target while fall or spring terms lack courses offered in
+    that kind of term, taking only courses that help the short kind.
+
+    Change 2026-12-17 (second live rerun): a course in a bundle may not overlap a taken course
+    (it overlapped only picked and fixed ones before), and `exclude` names courses that are
+    never picked, alone or in a bundle (BR-PLN-11 re-picks).
     """
     terms = placeable_terms(profile)
     target = (profile.credit_min + profile.credit_max) * len(terms) // 2
     max_total = profile.credit_max * len(terms)
+    cap = min(MAX_PICKED, PICKED_PER_TERM * len(terms))
+    latest = catalog.latest_term()
+    kinds = {term_type(t) for t in terms}
+    per_kind = (profile.credit_min + profile.credit_max) // 2
+    kind_target = {k: per_kind * sum(term_type(t) == k for t in terms) for k in kinds}
+    kind_total = dict.fromkeys(kinds, 0)
+    kind_room = {k: profile.credit_max * sum(term_type(t) == k for t in terms) for k in kinds}
+    only_total = dict.fromkeys(kinds, 0)  # credits that can go in this kind of term only
+    soft_max = (target + max_total) // 2  # past the target, keep room for the Fixer
     total = sum(credits_of(code, catalog) for code in profile.fixed)
     taken = profile.taken()
     picked: list[str] = []
 
+    def offered_in(code: str) -> set[TermType]:
+        history = catalog.offering_terms(code)
+        sample = {term_type(t): t for t in terms}
+        return {
+            k
+            for k, t in sample.items()
+            if offering_status(code, t, history, latest).status != "wrong_term"
+        }
+
+    def short_kinds() -> set[TermType]:
+        return {k for k in kinds if kind_total[k] < kind_target[k]}
+
     def clashes(code: str) -> bool:
-        others = set(picked) | set(profile.fixed)
+        others = (set(picked) | set(profile.fixed) | taken) - {code}
         own = catalog.forbidden_overlaps(code)
         return any(o in own or code in catalog.forbidden_overlaps(o) for o in others)
 
@@ -113,29 +147,57 @@ def pick_courses(
             out |= rule_codes(stored.rule if stored else None)
         return out
 
+    def count(codes: list[str]) -> None:
+        for c in codes:
+            ks = offered_in(c)
+            for k in ks:
+                kind_total[k] += credits_of(c, catalog)
+            if len(ks) == 1:
+                only_total[next(iter(ks))] += credits_of(c, catalog)
+
+    def overfills(codes: list[str]) -> bool:
+        """Courses offered in one kind of term only must fit in those terms' maximum."""
+        extra = dict.fromkeys(kinds, 0)
+        for c in codes:
+            ks = offered_in(c)
+            if len(ks) == 1:
+                extra[next(iter(ks))] += credits_of(c, catalog)
+        return any(only_total[k] + extra[k] > kind_room[k] for k in kinds)
+
+    count(list(profile.fixed))
     for rec in ranked.recommendations:
-        if total >= target or len(picked) >= MAX_PICKED:
+        if len(picked) >= cap or (total >= target and not short_kinds()):
             break
         code = rec.code
-        if not rec.placeable or rec.overlaps_with or code in picked or code in profile.fixed:
+        if (
+            not rec.placeable
+            or rec.overlaps_with
+            or code in picked
+            or code in profile.fixed
+            or code in exclude
+        ):
             continue
+        if total >= target and not offered_in(code) & short_kinds():
+            continue  # past the total target, only courses that help a short kind of term
         needed: set[str] = set()
         if rec.verdict.status is Status.NOT_MET:
             needed = set(chain_builder(code, taken))
         needed |= coreqs([code, *needed])
         needed -= taken | set(picked) | set(profile.fixed) | {code}
-        if not all(catalog.has_course(m) for m in needed):
+        if needed & exclude or not all(catalog.has_course(m) for m in needed):
             continue
         bundle = [*sorted(needed), code]
         added = sum(credits_of(c, catalog) for c in bundle)
         if (
-            total + added > max_total
-            or len(picked) + len(bundle) > MAX_PICKED
+            total + added > (soft_max if total >= target else max_total)
+            or len(picked) + len(bundle) > cap
             or any(clashes(c) for c in bundle)
+            or overfills(bundle)
         ):
             continue
         picked.extend(bundle)
         total += added
+        count(bundle)
     return picked
 
 
@@ -154,6 +216,30 @@ def after_fix(state: PlanningState) -> Literal["explain", "conflict"]:
 
 def skills_by_code(ranked: RankResult) -> dict[str, list[str]]:
     return {r.code: list(r.skills_covered) for r in ranked.recommendations}
+
+
+def repick_proposal(
+    proposal: Plan,
+    picked: Sequence[str],
+    profile: StudentProfile,
+    catalog: CatalogReader,
+    skills: dict[str, list[str]],
+) -> Plan:
+    """BR-PLN-11: a new proposal for a re-pick, with no new LLM call.
+
+    Courses picked before keep their proposed term; new picks start in the first placeable
+    term and the Fixer moves them.
+    """
+    kept = TermAssignment(
+        assignments=[
+            Assignment(code=c.code, term=term)
+            for term in proposal.ordered_terms()
+            for c in proposal.terms[term]
+            if not c.fixed and c.code in set(picked)
+        ][:40]
+    )
+    plan, _ = build_proposal(kept, picked, profile, catalog, skills)
+    return plan
 
 
 def build_proposal(
@@ -285,19 +371,35 @@ def build_planning_graph(
         return {"violations": validate_plan(state["proposal"], state["profile"], catalog)}
 
     def fix(state: PlanningState) -> PlanningState:
-        result = fix_plan(
-            state["proposal"],
-            state["violations"],
-            state["profile"],
-            catalog,
-            rank_order=[r.code for r in state["ranked"].recommendations],
-        )
+        profile, ranked = state["profile"], state["ranked"]
+        rank_order = [r.code for r in ranked.recommendations]
+        proposal, violations, picked = state["proposal"], state["violations"], state["picked"]
+        excluded: frozenset[str] = frozenset()
+        result = fix_plan(proposal, violations, profile, catalog, rank_order=rank_order)
+        # BR-PLN-11: picked courses the Fixer cannot place are code's choices, not the
+        # student's. Exclude them, pick again from the ranked list and repair again.
+        for _ in range(REPICK_ROUNDS):
+            if result.plan is not None or result.conflict is None:
+                break
+            unplaced = frozenset(result.conflict.unplaced) - set(profile.fixed)
+            if not unplaced:
+                break
+            excluded |= unplaced
+            picked = pick_courses(ranked, profile, catalog, deps.chain_builder, excluded)
+            proposal = repick_proposal(proposal, picked, profile, catalog, skills_by_code(ranked))
+            violations = validate_plan(proposal, profile, catalog)
+            result = fix_plan(proposal, violations, profile, catalog, rank_order=rank_order)
         if result.plan is None:
             assert result.conflict is not None
             return {"conflict": result.conflict}
         if validate_plan(result.plan, state["profile"], catalog):
             raise RuntimeError("fix_plan returned a plan with violations (U3 contract)")
-        return {"proposal": result.plan, "violations": [], "fixer_changes": list(result.changes)}
+        return {
+            "picked": picked,
+            "proposal": result.plan,
+            "violations": [],
+            "fixer_changes": list(result.changes),
+        }
 
     async def explain(state: PlanningState) -> PlanningState:
         profile, career = state["profile"], state.get("career", "your career")

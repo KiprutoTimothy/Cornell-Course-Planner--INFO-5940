@@ -48,3 +48,17 @@ def test_hybrid_search_level_filter_runs_on_real_chroma(tmp_path: Path) -> None:
     hits = search.query("machine learning", top_k=5, min_level=4000, max_level=4999)
     assert hits
     assert all(4000 <= int(hit.code.rsplit(" ", 1)[1]) <= 4999 for hit in hits)
+
+
+def test_keyword_search_accepts_punctuation_in_text(tmp_path: Path) -> None:
+    """FTS5 syntax characters in a skill name ("problem-solving") must not break search."""
+    from course_planner.catalog.search import HybridSearch, fts_query
+
+    assert fts_query('problem-solving: "C++"') == '"problem" OR "solving" OR "c"'
+    snapshot = SnapshotStore(Path("tests/fixtures/snapshot"))
+    index_dir = tmp_path / "index"
+    IndexBuilder(snapshot, index_dir, FakeEmbedder(), "test-model").build()
+    catalog = CatalogStore(index_dir / "catalog.sqlite3")
+    search = HybridSearch(catalog, None, object())  # type: ignore[arg-type]  # keyword only
+    assert search.query("problem-solving", top_k=5, min_level=1000, max_level=4999) is not None
+    assert search.query("---", top_k=5, min_level=1000, max_level=4999) == []

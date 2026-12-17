@@ -5,9 +5,16 @@ LLM output models are validated with Pydantic; invalid output is a failed attemp
 
 import re
 from datetime import date
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from course_planner.planner import PlanChange, ProfileChange
 from course_planner.planner.models import COURSE_CODE_PATTERN, TERM_PATTERN
@@ -140,8 +147,31 @@ class ExplanationBatch(_Model):
     items: list[Explanation] = Field(max_length=40)
 
 
+def _tag_rule(node: Any) -> Any:
+    """Add the `kind` tag a model often leaves out of leaves: `code` is a course, `reason` a
+    review clause, a one-item group is "all". A group of several items without a tag is
+    ambiguous and is left for validation to reject (the rule is then stored unverified)."""
+    if isinstance(node, dict):
+        node = dict(node)
+        if "kind" not in node:
+            if "code" in node:
+                node["kind"] = "course"
+            elif "reason" in node:
+                node["kind"] = "review"
+            elif isinstance(node.get("items"), list) and len(node["items"]) == 1:
+                node["kind"] = "all"  # one item: "all" and "any" mean the same
+        if isinstance(node.get("items"), list):
+            node["items"] = [_tag_rule(item) for item in node["items"]]
+    return node
+
+
 class RuleDraft(BaseModel):
     rule: Rule
+
+    @field_validator("rule", mode="before")
+    @classmethod
+    def _tag_leaves(cls, value: Any) -> Any:
+        return _tag_rule(value)
 
 
 # Agent ----------------------------------------------------------------------------------------

@@ -17,6 +17,7 @@ class EvaluationReport(BaseModel):
     median_first_plan_seconds: float | None
     unreviewed_case_count: int
     blocked_reason: str
+    details: str = ""
 
     @staticmethod
     def _metric(value: float | int | None, suffix: str = "%") -> str:
@@ -43,6 +44,7 @@ class EvaluationReport(BaseModel):
             f"- Reviewed prerequisite cases: {self.reviewed_case_count}\n"
             f"- Unreviewed prerequisite cases: {self.unreviewed_case_count}\n"
             f"- Evaluation status: {self.blocked_reason}\n"
+            f"{self.details}"
         )
 
 

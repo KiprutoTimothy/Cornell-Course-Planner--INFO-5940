@@ -4,7 +4,7 @@ from pathlib import Path
 import httpx
 
 from course_planner.catalog.roster import RosterClient
-from course_planner.catalog.snapshot import SnapshotStore
+from course_planner.catalog.snapshot import RawRosterResponse, SnapshotStore
 from course_planner.config import get_settings
 
 
@@ -26,7 +26,12 @@ async def run() -> None:
                 if snapshot.has_roster(term, subject):
                     skipped += 1
                     continue
-                raw = await roster.fetch_subject(term, subject)
+                try:
+                    raw = await roster.fetch_subject(term, subject)
+                except httpx.HTTPStatusError as exc:
+                    if exc.response.status_code != 404:
+                        raise
+                    raw = RawRosterResponse(term=term, subject=subject)  # no classes that term
                 snapshot.save_roster(term, subject, raw)
                 fetched += 1
         print(

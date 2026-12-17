@@ -101,7 +101,9 @@ async def get_locked_session(
     session: SessionState = Depends(get_session),
 ) -> AsyncIterator[SessionState]:
     if not await acquire_session_lock(session):
-        raise HTTPException(status_code=409, detail="A request is already in progress")
+        raise HTTPException(
+            status_code=409, detail="Still working on your last request. Please wait."
+        )  # DR-8
     try:
         yield session
     finally:

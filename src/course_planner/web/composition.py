@@ -5,7 +5,8 @@ store, search and grounding; U2's `build_chain` and `build_checklist`; U4's gate
 mapper and services. Nothing here holds student data; sessions stay in the web Session Store.
 """
 
-from collections.abc import Callable, Mapping, Sequence
+import time
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol, cast
@@ -20,7 +21,8 @@ from course_planner.agent import (
 )
 from course_planner.agent import services as u4
 from course_planner.agent.gateway import ModelFactory
-from course_planner.catalog import CatalogStore, GroundingCheck, HybridSearch
+from course_planner.catalog import CatalogStore, GroundingCheck, GroundingResult, HybridSearch
+from course_planner.catalog.embedding import FastEmbedder
 from course_planner.catalog.index import check_embedding_model
 from course_planner.catalog.search import Collection
 from course_planner.config import Settings
@@ -73,18 +75,6 @@ class CatalogSearch:
         ]
 
 
-class FastEmbedder:
-    """fastembed yields numpy arrays; Chroma's query wants plain lists of floats."""
-
-    def __init__(self, model_name: str) -> None:
-        from fastembed import TextEmbedding
-
-        self._model = TextEmbedding(model_name=model_name)
-
-    def embed(self, documents: list[str]) -> list[list[float]]:
-        return [[float(x) for x in vector] for vector in self._model.embed(documents)]
-
-
 def open_collection(index_dir: Path) -> Collection:
     import chromadb
     from chromadb.config import Settings as ChromaSettings
@@ -104,6 +94,7 @@ class RealServices:
     export: RealExportService
     health: RealHealthService
     gateway: LLMGateway
+    core: "Core"
 
     def overrides(self) -> Mapping[Callable[..., object], Callable[..., object]]:
         """FastAPI dependency overrides for `create_app(..., fake_service_mode=False)`."""
@@ -121,15 +112,43 @@ class RealServices:
         await self.gateway.warm_up()
 
 
-def build_services(
+class CountingGrounding:
+    """U1 `GroundingCheck` that also counts dropped (fabricated) codes for the evaluation."""
+
+    def __init__(self, check: GroundingCheck) -> None:
+        self._check = check
+        self.dropped: list[str] = []
+
+    def filter_codes(self, codes: Iterable[str], source: str) -> GroundingResult:
+        result = self._check.filter_codes(codes, source)
+        self.dropped.extend(result.dropped)
+        return result
+
+
+@dataclass(frozen=True)
+class Core:
+    """U1 and U4 objects before the web adapters wrap them (also used by the evaluation)."""
+
+    catalog: CatalogStore
+    grounding: CountingGrounding
+    gateway: LLMGateway
+    profile: u4.ProfileService
+    career: u4.CareerService
+    planning: u4.PlanningService
+    revision: u4.RevisionService
+    health: u4.HealthService
+
+
+def build_core(
     settings: Settings,
     index_dir: Path = DEFAULT_INDEX_DIR,
     *,
     model_factory: ModelFactory | None = None,
     embedder: Embedder | None = None,
     collection: Collection | None = None,
-) -> RealServices:
-    """Build every real service. Tests pass a fake model, embedder and collection."""
+    clock: Callable[[], float] = time.monotonic,
+) -> Core:
+    """Build U1, U2 and U4 once. Tests pass a fake model, embedder and collection."""
     db_path = index_dir / "catalog.sqlite3"
     if not db_path.is_file():
         raise RuntimeError(INDEX_MISSING.format(path=db_path))
@@ -139,11 +158,11 @@ def build_services(
     search = CatalogSearch(
         HybridSearch(catalog, coll, embedder or FastEmbedder(settings.embedding_model)), catalog
     )
-    grounding = GroundingCheck(catalog)
+    grounding = CountingGrounding(GroundingCheck(catalog))
     config = from_settings(settings)
     if not config.llm_api_key:
         config = config.model_copy(update={"llm_api_key": "ollama"})  # Ollama ignores the key
-    gateway = LLMGateway(config, model_factory)
+    gateway = LLMGateway(config, model_factory, clock)
 
     graph_deps = GraphDeps(
         gateway=gateway,
@@ -159,17 +178,47 @@ def build_services(
         "sqlite": lambda: _safe(lambda: catalog.latest_term() != ""),
         "chroma": lambda: _safe(lambda: _count(coll) > 0),
     }
-    health = u4.HealthService(
-        gateway, checks, lambda: check_embedding_model(index_dir, settings.embedding_model)
+    return Core(
+        catalog=catalog,
+        grounding=grounding,
+        gateway=gateway,
+        profile=u4.ProfileService(catalog, build_checklist, catalog.subjects()),
+        career=u4.CareerService(mapper),
+        planning=planning,
+        revision=u4.RevisionService(graph_deps, planning),
+        health=u4.HealthService(
+            gateway, checks, lambda: check_embedding_model(index_dir, settings.embedding_model)
+        ),
+    )
+
+
+def build_services(
+    settings: Settings,
+    index_dir: Path = DEFAULT_INDEX_DIR,
+    *,
+    model_factory: ModelFactory | None = None,
+    embedder: Embedder | None = None,
+    collection: Collection | None = None,
+    clock: Callable[[], float] = time.monotonic,
+) -> RealServices:
+    """The web adapters over `build_core`."""
+    core = build_core(
+        settings,
+        index_dir,
+        model_factory=model_factory,
+        embedder=embedder,
+        collection=collection,
+        clock=clock,
     )
     return RealServices(
-        profile=RealProfileService(u4.ProfileService(catalog, build_checklist, catalog.subjects())),
-        career=RealCareerService(u4.CareerService(mapper)),
-        planning=RealPlanningService(planning, catalog),
-        revision=RealRevisionService(u4.RevisionService(graph_deps, planning), catalog),
-        export=RealExportService(catalog),
-        health=RealHealthService(health),
-        gateway=gateway,
+        profile=RealProfileService(core.profile),
+        career=RealCareerService(core.career),
+        planning=RealPlanningService(core.planning, core.catalog),
+        revision=RealRevisionService(core.revision, core.catalog),
+        export=RealExportService(core.catalog),
+        health=RealHealthService(core.health),
+        gateway=core.gateway,
+        core=core,
     )
 
 
@@ -185,4 +234,12 @@ def _count(collection: object) -> int:
     return int(count()) if count is not None else 1
 
 
-__all__: Sequence[str] = ["CatalogSearch", "CourseHit", "RealServices", "build_services"]
+__all__: Sequence[str] = [
+    "CatalogSearch",
+    "Core",
+    "CountingGrounding",
+    "CourseHit",
+    "RealServices",
+    "build_core",
+    "build_services",
+]

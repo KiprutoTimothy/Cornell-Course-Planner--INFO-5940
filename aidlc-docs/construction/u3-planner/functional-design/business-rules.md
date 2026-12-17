@@ -90,6 +90,7 @@ Each rule has an ID used by `business-logic-model.md` and the tests.
 | BR-FIX-5 | Each course keeps its current term when that term still works. The Fixer moves only courses that are in a violation or that must make room for one (FR-7.4) |
 | BR-FIX-6 | A valid input plan is returned unchanged, with no changes listed |
 | BR-FIX-7 | Same inputs, same output (deterministic tie-breaks: ranking order, then course code) |
+| BR-FIX-9 | *Added 2026-12-17 (Build and Test, live run):* (a) Filling a term under the credit minimum keeps a move when it lowers the violation count, or keeps the count and lowers the total credit shortfall, and adds no non-credit violation; counting violations alone rejected every partial fill. (b) If attempts 1 and 2 fail, attempt 3 places courses offered in one kind of term (fall or spring) before courses offered in both, so flexible courses do not take the only terms the others can use. Attempts 1 and 2 are unchanged |
 | BR-FIX-8 | A conflict always lists at least one relax option. The options follow `domain-entities.md` 3.7 |
 
 ## BR-RNK: Ranking (C19, FR-4.3, FR-4.4, Q5:A, Q6:C, F2:A, F3:A)

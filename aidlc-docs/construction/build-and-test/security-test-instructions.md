@@ -30,8 +30,20 @@ The audit run on 2026-12-16 found eight unresolved findings and no fix versions 
 
 As configured, the CI audit job will fail until the team upgrades to safe versions or records an approved, time-bounded disposition and updates the audit policy accordingly. Do not suppress findings without team approval.
 
+### Re-check and proposed disposition (2026-12-17, needs team approval)
+
+Re-run on 2026-12-17: the same eight findings, none with a fix version. `chromadb` 1.5.9 and `orjson` 3.13.0 are the latest releases on PyPI, and `orjson` is only a dependency of `chromadb` (`uv tree --invert --package orjson`). Upgrading is not possible today.
+
+| Finding | What it affects | Exposure in this app |
+|---|---|---|
+| PYSEC-2026-311, -3814 (code injection) | The Chroma **server** API | None: the app uses the embedded `chromadb.PersistentClient` in-process; no Chroma server runs and no Chroma port is opened |
+| PYSEC-2026-3815, -3813 (authorization) | Chroma server auth providers and RBAC | None: no Chroma auth or multi-user server is used |
+| PYSEC-2026-4403 to -4406 (memory safety) | `orjson.dumps`/`loads` on crafted input | Low: Chroma serializes the team's own catalog data and numeric filters; student text reaches Chroma only as an embedding vector, never as JSON for orjson to parse |
+
+**Proposed disposition** (not applied): accept the eight findings until 2027-01-31 or until a fix version appears, whichever is first, by adding `--ignore-vuln <id>` for each ID to the CI audit step with a comment that links this section. Keep the app's Chroma use embedded and never expose Chroma over the network. Re-run the audit weekly. The team decides; CI is unchanged until then.
+
 ## Manual review still needed
 
 - Review keyboard navigation and perform a human screen-reader pass.
-- Run the applicable DR-1 through DR-8 resiliency drills in [nfr-design-patterns.md](../shared/nfr-design/nfr-design-patterns.md). Real model-runtime drills require U4; index-loss and container-restart drills require the supported laptop setup.
+- DR-1 to DR-4, DR-7 and DR-8 run automatically in `tests/integration/test_resiliency_drills.py` (real services, scripted model). DR-5 (index rebuild) is a timed manual drill; DR-6 (container restart) needs Docker on the supported laptop.
 - Re-run this audit after any dependency change.

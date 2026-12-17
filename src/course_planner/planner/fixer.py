@@ -6,7 +6,7 @@ already-taken, and unknown codes (BR-FIX-2). Its output always passes the valida
 returns a conflict (BR-FIX-4).
 """
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 from course_planner.planner.models import (
     FixResult,
@@ -19,6 +19,7 @@ from course_planner.planner.models import (
     Violation,
     ViolationKind,
     term_key,
+    term_type,
 )
 from course_planner.planner.ports import CatalogReader
 from course_planner.planner.terms import (
@@ -131,15 +132,21 @@ def fix_plan(
 
     rank_index = {code: i for i, code in enumerate(rank_order)}
     ordered = _dependency_order(movable, horizon, rank_index, catalog)
+    narrow_first = _dependency_order(
+        movable, horizon, rank_index, catalog, flexibility=_flexibility(placeable, catalog)
+    )
     feeders = _feeders(ordered, slots, catalog)
     first: tuple[list[Violation], list[str], list[PlanChangeNote]] | None = None
     # Attempt 1 keeps courses near their current term (BR-FIX-5). Attempt 2 runs only if
-    # attempt 1 fails: courses other courses need go as early as possible.
-    for early in (frozenset[str](), feeders):
+    # attempt 1 fails: courses other courses need go as early as possible. Attempt 3 runs
+    # only if both fail: courses offered in one kind of term (fall or spring) are placed
+    # before courses offered in both, so flexible courses do not take the only terms the
+    # others can use (Build and Test, live run 2026-12-17).
+    for order, early in ((ordered, frozenset[str]()), (ordered, feeders), (narrow_first, feeders)):
         trial = {term: list(courses) for term, courses in slots.items()}
         trial_unplaced = list(unplaced)
         trial_notes = list(notes)
-        for course, origin in ordered:
+        for course, origin in order:
             fit = _first_fit(
                 course,
                 origin,
@@ -264,17 +271,37 @@ def _fit_credits(
     )
 
 
+def _flexibility(placeable: list[str], catalog: CatalogReader) -> Callable[[str], int]:
+    """Number of kinds of term (fall, spring) among `placeable` a course may be placed in."""
+    latest = catalog.latest_term()
+
+    def kinds(code: str) -> int:
+        history = catalog.offering_terms(code)
+        sample = {term_type(t): t for t in placeable}
+        return sum(
+            offering_status(code, t, history, latest).status != "wrong_term"
+            for t in sample.values()
+        )
+
+    return kinds
+
+
 def _dependency_order(
     movable: list[tuple[PlannedCourse, str]],
     horizon: list[str],
     rank_index: dict[str, int],
     catalog: CatalogReader,
+    flexibility: Callable[[str], int] | None = None,
 ) -> list[tuple[PlannedCourse, str]]:
-    """Courses a rule names come before the courses that need them; ties by term, rank, code."""
+    """Courses a rule names come before the courses that need them; ties by term, rank, code.
 
-    def key(item: tuple[PlannedCourse, str]) -> tuple[int, int, str]:
+    With `flexibility`, courses that fit fewer kinds of term come first (attempt 3).
+    """
+
+    def key(item: tuple[PlannedCourse, str]) -> tuple[int, int, int, str]:
         course, origin = item
         return (
+            flexibility(course.code) if flexibility else 0,
             _index_of(origin, horizon),
             rank_index.get(course.code, len(rank_index)),
             course.code,
@@ -393,10 +420,16 @@ def _fill_short_terms(
     catalog: CatalogReader,
     notes: list[PlanChangeNote],
 ) -> None:
-    """Move courses into terms under the credit minimum when that reduces violations (step 6)."""
+    """Move courses into terms under the credit minimum when that improves the plan (step 6).
+
+    A move counts as an improvement when it lowers the number of violations, or keeps it and
+    lowers the total credit shortfall. Counting violations alone rejects every partial fill:
+    one 3-credit course does not lift an empty term to the minimum, so the term stayed empty
+    even when other terms had credits to spare (Build and Test, live run 2026-12-17).
+    """
     attempts = (sum(len(v) for v in slots.values()) + 1) * len(horizon)
-    current = len(validate_plan(Plan(terms=slots), profile, catalog))
-    while attempts > 0 and current:
+    current = _fill_score(slots, placeable, profile, catalog)
+    while attempts > 0 and current[0]:
         attempts -= 1
         moved = False
         for short in placeable:
@@ -416,8 +449,8 @@ def _fill_short_terms(
                         continue
                     trial = {t: [c for c in cs if c is not course] for t, cs in slots.items()}
                     trial[short].append(course)
-                    count = len(validate_plan(Plan(terms=trial), profile, catalog))
-                    if count < current:
+                    count = _fill_score(trial, placeable, profile, catalog)
+                    if _improves(count, current):
                         slots.clear()
                         slots.update(trial)
                         current = count
@@ -438,6 +471,31 @@ def _fill_short_terms(
                 break
         if not moved:
             return
+
+
+def _fill_score(
+    slots: _Slots, placeable: list[str], profile: StudentProfile, catalog: CatalogReader
+) -> tuple[int, int, frozenset[tuple[str, str | None, str | None]]]:
+    """(violations, credits missing below the minimum, the non-credit violations).
+
+    A fill move is kept only if it adds no non-credit violation (wrong term, prerequisite,
+    overlap, ...): trading one of those for a fuller term would hide a real problem.
+    """
+    violations = validate_plan(Plan(terms=slots), profile, catalog)
+    shortfall = sum(max(0, profile.credit_min - term_credits(slots[t])) for t in placeable)
+    others = frozenset(
+        (v.kind.value, v.course, v.term)
+        for v in violations
+        if v.kind is not ViolationKind.CREDITS_UNDER
+    )
+    return len(violations), shortfall, others
+
+
+def _improves(
+    new: tuple[int, int, frozenset[tuple[str, str | None, str | None]]],
+    old: tuple[int, int, frozenset[tuple[str, str | None, str | None]]],
+) -> bool:
+    return new[2] <= old[2] and (new[0], new[1]) < (old[0], old[1])
 
 
 def _conflict(

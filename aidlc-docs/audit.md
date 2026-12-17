@@ -695,3 +695,91 @@ next we wil need to check - Open units-of-work.md and you'll find details there 
 **Context**: CONSTRUCTION - Build and Test, integration step complete
 
 ---
+
+## Build and Test - Live Run Results Reported
+**Timestamp**: 2026-12-17T02:21:35Z
+**User Input**: "Changes commited. Finish the build and test pahse" / "Let me know onece the live run completes" / "Are the live runs complete?"
+**AI Response**: "Ingested the real Class Roster (928 courses, 4 terms, 8 subjects); built the real index (561 rules: 277 pattern verified, 284 unverified). Fixed integration defects found on real data: U1 terms endpoint (/config/rosters.json), U1 response shapes (data.classes), U1 real class record mapping and merge across terms, U1 fastembed generator passed to Chroma (catalog/embedding.py), U1 FTS5 query syntax (fts_query), U4 RuleDraft untagged leaves. Added scripts/parse_rules.py (pattern parser; optional two-pass LLM with U2 checks; LLM pass not run in full: qwen3:8b exceeds the 60 s timeout with thinking on, about 6+ hours otherwise). Added evaluation/live.py and run_evaluation.py --live. Results: prerequisite agreement 100% (40 cases); fabricated courses shown 0 (2 caught by grounding); 0 of 10 profiles produced a plan (all conflicts); time to result 100 to 154 s (median about 117 s, target 90 s). Added tests/integration/test_resiliency_drills.py (DR-1 to DR-4, DR-7, DR-8 pass) and an audit disposition proposal pending team approval. Diagnosis of the conflicts was stopped by the user."
+**Context**: CONSTRUCTION - Build and Test, live evaluation
+
+---
+
+## Build and Test - Full Suite, DR-5, Docker Install Requested
+**Timestamp**: 2026-12-17T02:21:35Z
+**User Input**: "Run th efull test suite with the new changes, the time index rebuild, install Docker for DR-6"
+**AI Response**: "DR-5: deleted data/index (generated; data/snapshot kept) and ran uv run python scripts/build_index.py: rebuilt in 15 s with the embedding model cached (first build with download: 1 min 43 s); target under 10 min: pass. Started lint, format, mypy and the full pytest suite. Started winget install of Docker Desktop (WSL 2 Ubuntu present; UAC prompt needs the user's approval)."
+**Context**: CONSTRUCTION - Build and Test, DR-5 and DR-6 setup
+
+---
+
+## Build and Test - DR-6 and Full Suite Results
+**Timestamp**: 2026-12-17T02:27:09Z
+**User Input**: "Docker installed, run DR-6"
+**AI Response**: "Full suite: 564 passed, 3 deselected; ruff, format, mypy clean. Started Docker Desktop (engine 29.10.2 up in 15 s); docker compose build in 122 s; container healthy in 15 s; saved a profile in a session; docker compose restart: healthy again in 9 s, the old session's profile gone and a new session issued, deep health ok (model, sqlite, chroma). DR-6 pass; the warm-up call itself is not visible in the container logs. Stopped the drill container (docker compose down). Recorded DR-5, DR-6, live evaluation and open items in build-and-test-summary.md and aidlc-state.md."
+**Context**: CONSTRUCTION - Build and Test, drills complete
+
+---
+
+## Build and Test - Planning Conflict Diagnosis
+**Timestamp**: 2026-12-17T02:32:40Z
+**User Input**: "yes, diagnose the planning conflicts"
+**AI Response**: "Reran P1 on the real services: goal mapped in 15 s, plan step 83 s, conflict 'FA28 has 5 credits; the minimum is 12.' Causes: (1) U4 BR-PLN-4 picks toward the mid-range target (60 credits for 12 to 18 over 4 terms) but stops at MAX_PICKED = 15 courses (about 49 to 50 credits), only 1 to 2 credits above the 48-credit minimum; every evaluation profile has a 12-credit minimum, so all 10 are affected. (2) U3 Fixer placement is blind to term type: with the cap lifted (18 courses, 62 credits: 2 fall-only, 28 spring-only, 32 either) a valid split exists (24 or more fall credits from fall-only plus either-term courses, spring within 36), but the Fixer still leaves FA28 at 0 because either-term courses fill spring terms first. (3) The ranking is spring-heavy and picking does not balance fall and spring. Not changed yet; fixes need the owners' decision (U3 Timothy, U4 Revanth)."
+**Context**: CONSTRUCTION - Build and Test, live-run defect diagnosis
+
+---
+
+## Build and Test - Planning Fixes (U3 Fixer, U4 Picker)
+**Timestamp**: 2026-12-17T02:42:12Z
+**User Input**: "make both changes and rerun the live evaluation"
+**AI Response**: "U3 (fixer.py, BR-FIX-9 added): short-term filling scores moves by (violations, credit shortfall) and rejects moves that add a non-credit violation; attempt 3 (only after attempts 1 and 2 fail) places single-term-type courses before flexible ones. U4 (graph.py pick_courses, BR-PLN-4 changed): cap 5 courses per placeable term (MAX_PICKED 20); past the credit target, keeps picking only courses that help a short term type, below the midpoint between target and maximum; single-term-type courses never exceed that type's credit_max. Offline check on P1's saved ranking: 19 courses, 66 credits, valid plan (17, 18, 15, 16 credits); a 12-15 credit variant still leaves one course unplaced. Tests: new regression tests in tests/unit/planner/test_fixer.py (fails without attempt 3) and tests/unit/agent/test_graph.py; full suite 564 passed before they were added, the two files 43 passed. Rerunning the live evaluation. U4 change needs Revanth's review."
+**Context**: CONSTRUCTION - Build and Test, defect fix
+
+---
+
+## Build and Test - Live Rerun Results
+**Timestamp**: 2026-12-17T03:09:12Z
+**User Input**: "(none; background live evaluation completed)"
+**AI Response**: "Live rerun with qwen3:8b: 5 of 10 profiles planned (P1, P3, P4, P5, P7), all valid; explanation coverage 96.8%; 0 fabricated shown (5 caught); prerequisite agreement 100%; median first-plan time 159 s. Conflicts remain for P2, P6, P9 (masters 12 to 15) and P8, P10. Full suite 566 passed; CI-scoped ruff and mypy clean. Recorded in build-and-test-summary.md."
+**Context**: CONSTRUCTION - Build and Test, live evaluation
+
+---
+
+## Build and Test - Rerun of Failing Profiles
+**Timestamp**: 2026-12-17T03:12:51Z
+**User Input**: "yes, rerun the five failing profiles"
+**AI Response**: "Started a diagnostic rerun of P2, P6, P8, P9 and P10 on the real services (qwen3:8b), printing each conflict's summary, violations, unplaced courses and picked courses, and saving each session state to the scratchpad for offline replay. No code changed."
+**Context**: CONSTRUCTION - Build and Test, live-run defect diagnosis
+
+---
+
+## Build and Test - Failing Profiles Diagnosis Result
+**Timestamp**: 2026-12-17T03:25:42Z
+**User Input**: "(none; diagnostic rerun completed)"
+**AI Response**: "Rerun: P8 produced a valid plan this time (model picks vary run to run). P2, P9: picked courses could not be placed (spring-only CS 5322 and INFO 5346 with spring terms full); P6, P9: a fall or spring term left under 12 credits after the Fixer gave up on some courses; P10: STSCI 2150 came in as a prerequisite for STSCI 4725, but taken course BTRY 3010 forbids it, because U4 pick_courses checks overlaps against picked and fixed courses only, never taken ones. Offline replays on the saved sessions: picking fewer credits fails at every size; dropping unplaced courses gives plans for P2, P8, P10 only; excluding unplaced courses and re-picking from the ranked list (up to 4 rounds, code only, no model calls) gives valid plans for all 5. Also found: 70 of 928 courses list themselves as forbidden overlaps (U1 data); harmless, as U3 ignores self-overlap. Proposed fixes not made; awaiting the user's decision."
+**Context**: CONSTRUCTION - Build and Test, live-run defect diagnosis
+
+---
+
+## Build and Test - U4 Re-pick and Taken-Overlap Fixes
+**Timestamp**: 2026-12-17T03:33:47Z
+**User Input**: "yes, make both changes and rerun the live evaluation"
+**AI Response**: "U4 graph.py: pick_courses now treats taken courses as overlap blockers for every course in a bundle and accepts an exclude set; the fix node re-picks up to REPICK_ROUNDS = 3 times when the Fixer leaves picked courses unplaced (new repick_proposal keeps earlier terms, no new LLM call). Rule BR-PLN-11 added to U4 business rules (Revanth to review). Offline replay on saved sessions: P1, P2, P6, P8, P9, P10 all valid plans. Tests: 3 new in tests/unit/agent/test_graph.py (taken-overlap test fails without the fix); full suite 569 passed; CI-scoped ruff and mypy clean. Live evaluation rerun started; previous live report copied to the scratchpad before it is overwritten."
+**Context**: CONSTRUCTION - Build and Test, defect fix
+
+---
+
+## Build and Test - Second Live Rerun Results
+**Timestamp**: 2026-12-17T04:00:19Z
+**User Input**: "(none; background live evaluation completed)"
+**AI Response**: "Live rerun with qwen3:8b: 10 of 10 profiles produced a plan, all valid; explanation coverage 93.7% (175 of 189); 0 fabricated shown (8 caught by grounding); prerequisite agreement 100%; median first-plan time 151 s. Recorded in build-and-test-summary.md. Open: explanation coverage, first-plan time, relevance review, audit disposition, accessibility review, CI on GitHub, owner reviews (Revanth for BR-PLN-4 and BR-PLN-11)."
+**Context**: CONSTRUCTION - Build and Test, live evaluation
+
+---
+
+## Build and Test - Correction
+**Timestamp**: 2026-12-17T04:00:27Z
+**User Input**: "(none)"
+**AI Response**: "Correction to the previous entry: explanation coverage is 177 of 189 courses (93.7%), not 175; 12 courses unexplained across P2, P3, P4, P6, P8, P10. Summary file corrected."
+**Context**: CONSTRUCTION - Build and Test
+
+---

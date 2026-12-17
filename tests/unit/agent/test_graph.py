@@ -260,3 +260,65 @@ def test_graph_pick_courses_skips_a_bundle_with_a_code_outside_the_catalog() -> 
     ranked = rank_candidates(hits, student, cat, reference_chain(cat), 0.7)
     picked = pick_courses(ranked, student, cat, reference_chain(cat))
     assert "INFO 2950" not in picked and "CS 1110" in picked
+
+
+def test_graph_pick_courses_cap_scales_with_placeable_terms() -> None:
+    """Live run 2026-12-17: a fixed 15-course cap left 12-credit, 4-term profiles 1 to 2
+    credits above the minimum. The cap is now 5 courses per placeable term."""
+    from course_planner.agent.graph import PICKED_PER_TERM
+
+    one_term = profile(skills=list(SKILLS), graduation_term="SP27", credit_min=1, credit_max=30)
+    assert len(pick_courses(ranked_for(one_term), one_term, CATALOG, CHAIN)) <= PICKED_PER_TERM
+    assert MAX_PICKED == PICKED_PER_TERM * 4
+
+
+def _overlap_catalog() -> FixtureCatalog:
+    """STAT 4100 needs STAT 2100; STAT 2100 overlaps the taken STAT 2000 (live run, P10)."""
+    from tests.support.fixture_catalog import req
+
+    cat = FixtureCatalog()
+    cat.add("STAT 2000", "Intro probability", description="probability basics")
+    cat.add("STAT 2100", "Intro statistics", description="statistics basics")
+    cat.add("STAT 4100", "Statistical learning", prereq=req("STAT 2100"), description="statistics")
+    cat.add("DATA 4200", "Statistical computing", description="statistics computing")
+    return cat.overlapping("STAT 2100", "STAT 2000")
+
+
+def _overlap_ranked(cat: FixtureCatalog, student):  # type: ignore[no-untyped-def]
+    hits = {"statistics": FakeSearch(cat).query("statistics", 10, 1000, 4999)}
+    return rank_candidates(hits, student, cat, reference_chain(cat), 0.0)
+
+
+def test_graph_pick_courses_never_bundles_a_course_that_overlaps_a_taken_one() -> None:
+    cat = _overlap_catalog()
+    student = profile(skills=["statistics"], completed=["STAT 2000"], credit_min=1)
+    picked = pick_courses(_overlap_ranked(cat, student), student, cat, reference_chain(cat))
+    assert "STAT 2100" not in picked
+    assert "STAT 4100" not in picked  # its only bundle needs STAT 2100
+    assert "DATA 4200" in picked
+
+
+def test_graph_pick_courses_skips_excluded_courses_and_bundles_needing_them() -> None:
+    cat = _overlap_catalog()
+    student = profile(skills=["statistics"], completed=[], credit_min=1)
+    ranked = _overlap_ranked(cat, student)
+    chain = reference_chain(cat)
+    assert "STAT 4100" in pick_courses(ranked, student, cat, chain)
+    picked = pick_courses(ranked, student, cat, chain, frozenset({"STAT 2100"}))
+    assert not {"STAT 2100", "STAT 4100"} & set(picked)
+
+
+def test_graph_repick_proposal_keeps_old_terms_and_starts_new_picks_first() -> None:
+    from course_planner.agent.graph import repick_proposal
+    from course_planner.planner import Plan
+
+    student = scenario_profile()
+    terms = placeable_terms(student)
+    old = Plan(
+        terms={t: [] for t in terms}
+        | {terms[1]: [taken_course("CS 2110")], terms[0]: [taken_course("CS 3110")]}
+    )
+    new = repick_proposal(old, ["CS 2110", "INFO 2950"], student, CATALOG, {})
+    assert [c.code for c in new.terms[terms[1]]] == ["CS 2110"]
+    assert [c.code for c in new.terms[terms[0]]] == ["INFO 2950"]
+    assert "CS 3110" not in new.codes()

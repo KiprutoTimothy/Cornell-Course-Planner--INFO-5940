@@ -185,3 +185,27 @@ def test_fixer_uses_rank_order_only_for_ties() -> None:
     assert a.plan is not None and b.plan is not None
     assert validate_plan(a.plan, make_profile(), CATALOG) == []
     assert validate_plan(b.plan, make_profile(), CATALOG) == []
+
+
+def test_fixer_places_single_term_type_courses_before_flexible_ones() -> None:
+    """Live run 2026-12-17: flexible courses filled spring terms first and fall terms stayed
+    short. Attempt 3 places spring-only courses first, so the flexible ones go to fall."""
+    from course_planner.planner import fix_plan, validate_plan
+    from tests.support.fixture_catalog import SPRING, FixtureCatalog
+    from tests.support.strategies import make_plan, make_profile
+
+    catalog = FixtureCatalog()
+    flexible = [f"CS {3001 + i}" for i in range(4)]  # sorts first: placed first by default
+    spring_only = [f"INFO {3001 + i}" for i in range(6)]
+    for code in flexible:
+        catalog.add(code, code)
+    for code in spring_only:
+        catalog.add(code, code, history=SPRING)
+    profile = make_profile(credit_min=8, credit_max=12)
+    plan = make_plan({"SP27": flexible + spring_only, "FA27": [], "SP28": [], "FA28": []}, catalog)
+
+    result = fix_plan(plan, validate_plan(plan, profile, catalog), profile, catalog)
+
+    assert result.plan is not None, result.conflict
+    assert validate_plan(result.plan, profile, catalog) == []
+    assert sorted(result.plan.codes()) == sorted(flexible + spring_only)  # nothing dropped

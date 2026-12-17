@@ -71,7 +71,7 @@
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Stage**: Build and Test; web app wired to the real U1 to U4 services (plan: construction/plans/u4-u5-integration-plan.md); project-wide stage not complete.
-- **Next Step**: Build the real roster index and run both MVP journeys and the evaluation against a live model; disposition the eight ChromaDB/orjson audit findings; DR-1 to DR-8 drills; human accessibility review; rebuild and smoke-test the Docker image.
+- **Next Step**: Diagnose the live-run planning conflicts (0 of 10 profiles planned) and the first-plan time (median about 117 s, target 90 s); team approval of the audit disposition; human accessibility and relevance reviews; run CI on GitHub. Drills DR-1 to DR-8 all pass (2026-12-17); full suite 564 passed.
 - **Integration check (2026-12-17)**: 555 passed, 3 deselected (llm marker); ruff, format, mypy clean (74 files). U1 Chroma filter bug fixed (review: Addis); U4 code normalization differs from U1 (review: Revanth).
 - **U5 verification**: 336 tests passed; coverage 95.42% overall (catalog 91%, prerequisites 99%, planner 98%); Ruff, scoped formatting, mypy, Docker image build, Compose validation, and container `/health` smoke test passed.
 - **U5 blockers**: CI-pinned dependency audit reports eight ChromaDB/orjson findings without reported fix versions; real-service outcomes are unmeasured; DR-1 through DR-8 laptop drills and human accessibility review remain outstanding.

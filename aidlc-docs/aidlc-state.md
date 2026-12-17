@@ -52,7 +52,7 @@
   - [ ] U1 Catalog Data (Addis) - implementation complete; awaiting code review approval
   - [x] U2 Prerequisite Engine (Carey) - APPROVED 2026-12-16; Q1 to Q10 AI interpretations accepted by Carey (construction/u2-prereq-engine/functional-design/)
   - [x] U3 Planner (Timothy) - APPROVED 2026-12-10 (construction/u3-planner/functional-design/)
-  - [ ] U4 Agent and Services (Revanth)
+  - [x] U4 Agent and Services (Revanth) - APPROVED 2026-12-16 (construction/u4-agent/functional-design/)
   - [x] U5 Web and Evaluation (Erick) - Functional Design approved 2026-12-16
 - [x] NFR Requirements - EXECUTE (shared, system-wide) - APPROVED 2026-12-10 (construction/shared/nfr-requirements/)
 - [x] NFR Design - EXECUTE (shared, system-wide) - APPROVED 2026-12-10 (construction/shared/nfr-design/)
@@ -61,7 +61,7 @@
   - [ ] U1 Catalog Data (Addis) - implementation complete; awaiting code review approval
   - [x] U2 Prerequisite Engine (Carey) - APPROVED 2026-12-16 (code summary: construction/u2-prereq-engine/code/code-summary.md)
   - [x] U3 Planner (Timothy) - APPROVED 2026-12-16 (code summary: construction/u3-planner/code/code-summary.md)
-  - [ ] U4 Agent and Services (Revanth)
+  - [x] U4 Agent and Services (Revanth) - APPROVED 2026-12-16 (code summary: construction/u4-agent/code/code-summary.md)
   - [x] U5 Web and Evaluation (Erick) - fake-backed web journeys, evaluation fixtures/reporting, export, Docker setup, tests, and setup documentation complete; real-U4 integration and outcome evaluation remain pending
 - [ ] Build and Test - EXECUTE
 

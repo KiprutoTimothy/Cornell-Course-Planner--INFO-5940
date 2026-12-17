@@ -11,14 +11,15 @@ dependencies = [
     "httpx>=0.28,<1",
     "pydantic>=2.9,<3",
     "pydantic-settings>=2,<3",
-    "httpx>=0.28,<1",
-    "fastembed>=0.7,<1",
-    "chromadb>=1,<2",
-    "pydantic-settings>=2,<3",
     "fastapi>=0.168.1",
     "uvicorn>=0.58.0",
     "jinja2>=3.1.6",
     "python-multipart>=0.0.34",
+    # U4 Agent and Services (approved stack, technical-environment.md)
+    "langgraph>=1,<2",
+    "langchain-core>=1,<2",
+    "langchain-openai>=1,<2",
+    "tenacity>=9,<10",
 ]
 
 [dependency-groups]
@@ -60,7 +61,12 @@ mypy_path = "src"
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["course_planner.planner.*", "course_planner.prereq.*"]
+module = [
+    "course_planner.planner.*",
+    "course_planner.prereq.*",
+    "course_planner.agent.*",
+    "course_planner.resilience.*",
+]
 strict = true
 
 [[tool.mypy.overrides]]

@@ -62,7 +62,7 @@
   - [x] U2 Prerequisite Engine (Carey) - APPROVED 2026-12-16 (code summary: construction/u2-prereq-engine/code/code-summary.md)
   - [x] U3 Planner (Timothy) - APPROVED 2026-12-16 (code summary: construction/u3-planner/code/code-summary.md)
   - [x] U4 Agent and Services (Revanth) - APPROVED 2026-12-16 (code summary: construction/u4-agent/code/code-summary.md)
-  - [x] U5 Web and Evaluation (Erick) - fake-backed web journeys, evaluation fixtures/reporting, export, Docker setup, tests, and setup documentation complete; real-U4 integration and outcome evaluation remain pending
+  - [x] U5 Web and Evaluation (Erick) - web journeys, evaluation fixtures/reporting, export, Docker setup, tests, and setup documentation complete; real-U4 integration done 2026-12-16 (construction/plans/u4-u5-integration-plan.md); live evaluation run in Build and Test
 - [x] Build and Test - APPROVED 2026-12-17 with known deviations D-1 to D-8 (build-and-test-summary.md, Stage closure)
 
 ### 🟡 OPERATIONS PHASE
@@ -73,6 +73,6 @@
 - **Current Stage**: Build and Test approved with known deviations; Operations not started, by the user's choice.
 - **Next Step**: Workflow paused before Operations. Open deviations (owners in build-and-test-summary.md): first-plan time (D-1), live NFR-2.4 rerun after a reboot, since the GPU was lost (D-2), relevance review (D-3), audit disposition (D-4), accessibility review (D-5), GitHub CI (D-6), Revanth's BR-PLN-8 review (D-7), demo/record.py lint (D-8). Full suite 573 passed.
 - **Integration check (2026-12-17)**: 555 passed, 3 deselected (llm marker); ruff, format, mypy clean (74 files). U1 Chroma filter bug fixed (review: Addis); U4 code normalization differs from U1 (review: Revanth).
-- **U5 verification**: 336 tests passed; coverage 95.42% overall (catalog 91%, prerequisites 99%, planner 98%); Ruff, scoped formatting, mypy, Docker image build, Compose validation, and container `/health` smoke test passed.
-- **U5 blockers**: CI-pinned dependency audit reports eight ChromaDB/orjson findings without reported fix versions; real-service outcomes are unmeasured; DR-1 through DR-8 laptop drills and human accessibility review remain outstanding.
+- **U5 verification (2026-12-16, before integration)**: 336 tests passed; coverage 95.42% overall (catalog 91%, prerequisites 99%, planner 98%); Ruff, scoped formatting, mypy, Docker image build, Compose validation, and container `/health` smoke test passed. Superseded by the Build and Test results above.
+- **U5 open items**: dependency-audit disposition (D-4) and human accessibility review (D-5). The live evaluation and DR-1 to DR-8 are done (build-and-test-summary.md).
 - **Other unit status**: U1 to U4 complete and merged on main; U4 services are connected to the web layer through web/real_services.py and web/composition.py.

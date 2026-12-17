@@ -3,7 +3,7 @@
 **Stage**: INCEPTION - Units Generation
 **Owner**: Member 5 (Erick)
 **Sources**: `unit-of-work-plan.md` (answers Q1 to Q11, F1, F2), `application-design.md`, `stories.md`, `docs/technical-environment.md`
-**Status**: Draft for team approval. The Construction schedule in section 5 is **provisional**: the team will review the Construction plan before Construction starts (Workflow Planning approval).
+**Status**: Approved (Units Generation). All five units are built and merged on `main`, and Build and Test was approved on 2026-12-17 with known deviations. Section 5 keeps the provisional schedule as planned; actual completion dates are in [`aidlc-state.md`](../../aidlc-state.md).
 
 The application is **one deployable service** (a modular monolith). A unit of work is a group of modules, components, and stories that one member owns through Construction (Q1:A). Units are not separate services.
 

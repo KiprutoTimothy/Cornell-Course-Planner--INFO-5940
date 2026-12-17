@@ -1,6 +1,8 @@
 # Build and Test Summary
 
-## Local build and automated tests
+> **Current status:** Build and Test was approved on 2026-12-17 with known deviations D-1 to D-8; see [Stage closure](#stage-closure-2026-12-17-decision-close-with-known-deviations) at the end. The sections below are kept in date order as a record. The early ones describe the fake-backed U5 build from before integration, and later sections supersede them.
+
+## Local build and automated tests (2026-12-16, before integration)
 
 - **Python build**: Passed through the complete test, lint, formatting, and type-check commands.
 - **Docker image**: `docker build -t cornell-course-planner-u5-check .` passed on 2026-12-16.
@@ -122,8 +124,8 @@ Build and Test is closed. The automated build, unit, integration, property-based
 | D-3 | Recommendation relevance (NFR-2.5) | Not measured; form in `evaluation/reports/relevance-review-2026-12-17.md` | 2 team reviewers |
 | D-4 | Dependency-audit disposition (8 ChromaDB/orjson findings) | Proposed in security-test-instructions.md, awaiting team approval; CI audit job fails until then | Team |
 | D-5 | Human keyboard and screen-reader review | Not done | Erick with the team |
-| D-6 | GitHub Actions run on GitHub | Not run (changes not pushed) | Team |
+| D-6 | GitHub Actions run on GitHub | Commits through 642da68 are pushed (ad019b1 is not); no CI result is recorded. Expect the audit job (D-4) and lint (D-8) to fail | Team |
 | D-7 | Owner review of the BR-PLN-8 change | Pending | Revanth |
-| D-8 | `demo/record.py` (untracked, not from this workflow) fails `ruff check .` (11 E501) | Fix it before committing `demo/`, or CI lint fails | Author of `demo/` |
+| D-8 | `demo/record.py` (not from this workflow) fails `ruff check .`: 13 errors on 2026-12-17 (12 E501 line length, 1 B023 loop variable in a closure) | Committed in ad019b1, so CI lint fails until it is fixed or excluded | Author of `demo/` |
 
 **Ready for Operations**: Yes, with deviations D-1 to D-8 open. Operations is a placeholder stage in this workflow.

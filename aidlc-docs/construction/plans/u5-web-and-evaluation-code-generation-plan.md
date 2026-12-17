@@ -3,7 +3,7 @@
 **Stage**: CONSTRUCTION - Code Generation
 **Unit**: U5 Web and Evaluation
 **Owner**: Member 5 (Erick)
-**Status**: U5-owned fake-backed implementation and automated verification complete; real U4 integration, outcome evaluation, dependency-audit remediation, and manual laptop drills remain pending
+**Status**: Complete except step 27, which is partly done. Real U4 integration was finished on 2026-12-16 ([u4-u5-integration-plan.md](u4-u5-integration-plan.md)). The live evaluation and DR-1 to DR-8 were run in Build and Test. The dependency-audit disposition and the human accessibility review are open as known deviations D-4 and D-5 ([build-and-test-summary.md](../build-and-test/build-and-test-summary.md)).
 **Prerequisites**:
 - U5 Functional Design approved
 - U1 fixture catalog and catalog components available
@@ -103,7 +103,7 @@ The implementation will use fake U4 service implementations for Wave 1. It will 
   - Trace: US-8.1
   - Target: `src/course_planner/web/routes/export.py`, `src/course_planner/evaluation/` only if shared
   - Stream only; do not write exported student data to disk.
-- [ ] 23. Replace fake U4 services with real U4 service dependencies. **Blocked: U4 is pending**
+- [x] 23. Replace fake U4 services with real U4 service dependencies. Done 2026-12-16: `web/real_services.py`, `web/composition.py`, `web/main.py`; `tests/integration/test_real_services.py` (see u4-u5-integration-plan.md).
   - Keep the route signatures and view models unchanged.
   - Run real profile, plan, revision, health, checklist, and export flows.
 - [x] 24. Add Dockerfile and Docker Compose setup.
@@ -120,11 +120,11 @@ The implementation will use fake U4 service implementations for Wave 1. It will 
     - `uv run mypy src`
   - Verified: 336 tests passed; total coverage 95.42% (catalog 91%, prerequisite 99%, planner 98%); lint, formatting, type checks, Compose validation, Docker image build, and the fixture-status evaluation command passed.
   - The CI-pinned `pip-audit==2.9.0` reports eight unresolved advisories: four in ChromaDB 1.5.9 and four in orjson 3.13.0; no fix versions were reported.
-- [ ] 27. Complete Build and Test journeys and resiliency checks. **Blocked by real U4, dependency findings, and manual laptop drills**
-  - Run the two MVP journeys.
-  - Run DR-1 through DR-8 on the supported laptop(s); model-dependent drills require U4.
-  - Run the real-service evaluation and record all outcome metrics; the current command only reports fixture/reviewer counts.
-  - Resolve or formally disposition the eight findings so the configured CI dependency-audit job passes.
+- [ ] 27. Complete Build and Test journeys and resiliency checks. **Partly done; the rest is open as known deviations in build-and-test-summary.md**
+  - Run the two MVP journeys. (Open: no recorded pass in the Build and Test documents)
+  - Run DR-1 through DR-8 on the supported laptop(s). (Done 2026-12-17: DR-1 to DR-4, DR-7 and DR-8 are automated in `tests/integration/test_resiliency_drills.py`; DR-5 and DR-6 were run by hand and passed.)
+  - Run the real-service evaluation and record all outcome metrics. (Done 2026-12-16: `run_evaluation.py --live`; NFR-2.1 to 2.3 pass; first-plan time fails (D-1); explanation coverage needs a live rerun (D-2); relevance is not measured (D-3).)
+  - Resolve or formally disposition the eight findings so the configured CI dependency-audit job passes. (Open: D-4, disposition proposed in security-test-instructions.md)
 - [x] 28. Export implemented and retained; drop remains a documented fallback only.
 
 ## Test Completion Criteria

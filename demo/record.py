@@ -37,6 +37,11 @@ def step(msg: str) -> None:
 def main() -> None:
     with Recorder(script_arg()) as r:
         p = r.page
+        hold = r.hold
+        r.hold = lambda cid, pad=2.5: hold(cid, pad)  # a breath between chapters (7-minute cut)
+        # htmx drops error responses by default; swap them in so a failed model call is detected.
+        p.add_init_script("""document.addEventListener('htmx:beforeSwap', e => {
+            if (e.detail.xhr.status >= 400) { e.detail.shouldSwap = true; e.detail.isError = false; } });""")
 
         def go(path: str) -> None:
             p.goto(URL + path)
@@ -66,18 +71,49 @@ def main() -> None:
             p.wait_for_selector("#courses-result :first-child", timeout=30_000)
             r.glide("#courses-result", 0.8)
 
+        def model_step(button: str, target: str, done: str, attempts: int = 3) -> None:
+            """Click and wait for the model; a 5xx (timeout, open breaker) is retried inside the sped-up span."""
+
+            def until() -> None:
+                for attempt in range(attempts):
+                    p.wait_for_selector(f"{target} {done}, {target} [role=alert]", timeout=LONG)
+                    if p.locator(f"{target} {done}").count() or attempt == attempts - 1:
+                        return
+                    step(f"retrying {button}: {p.inner_text(target)[:150]!r}")
+                    p.evaluate("t => { document.querySelector(t).innerHTML = ''; }", target)
+                    p.wait_for_timeout(35_000)  # let the app's circuit breaker close (30 s)
+                    p.click(button)
+
+            r.wait_span(lambda: p.click(button), until)
+
+        def answer_follow_ups(answer: str, rounds: int = 3) -> None:
+            """BR-GOL: a broad goal gets follow-up questions; answer until skills are mapped."""
+            for _ in range(rounds):
+                if p.locator("#career-result [data-testid=skill-list]").count():
+                    return
+                if not p.locator("#career-follow-up-answer").count():
+                    step(f"no skills and no follow-up form: {p.inner_text('#career-result')[:300]!r}")
+                    return
+                step(f"follow-up: {p.inner_text('#career-result')[:300]!r}")
+                r.glide("#career-follow-up-answer", 0.8)
+                type_into("#career-follow-up-answer", answer)
+                before = p.inner_text("#career-result")
+                r.wait_span(lambda: p.click("[data-testid=career-follow-up-submit]"),
+                            lambda: p.wait_for_function(
+                                "b => document.querySelector('#career-result').innerText !== b",
+                                arg=before, timeout=LONG))
+
         def chat(message: str) -> None:
             go("/chat")
             type_into("#chat-message", message)
-            r.wait_span(lambda: p.click("[data-testid=chat-submit]"),
-                        lambda: p.wait_for_selector(CHAT_DONE, timeout=LONG))
+            model_step("[data-testid=chat-submit]", "#chat-result", "[data-testid=chat-response]")
             r.glide("#chat-result", 1.0)
             step(f"chat {message!r}: {p.inner_text('#chat-result')[:300]!r}")
 
         def create_plan() -> str:
             go("/plan")
-            r.wait_span(lambda: p.click("[data-testid=plan-create]"),
-                        lambda: p.wait_for_selector(PLAN_DONE, timeout=LONG))
+            model_step("[data-testid=plan-create]", "#plan-result",
+                       "[data-testid=plan-result], [data-testid=plan-conflict]")
             kind = "conflict" if p.locator("#plan-result [data-testid=plan-conflict]").count() else (
                 "plan" if p.locator("#plan-result [data-testid=plan-result]").count() else "error")
             step(f"plan: {kind}: {p.inner_text('#plan-result')[:300]!r}")
@@ -111,13 +147,8 @@ def main() -> None:
         r.chapter("c5")
         go("/career")
         type_into("#career-goal", "data scientist at a hospital or health tech company")
-        r.wait_span(lambda: p.click("[data-testid=career-submit]"),
-                    lambda: p.wait_for_selector("#career-result [data-testid=career-skills]", timeout=LONG))
-        if not p.locator("#career-result [data-testid=skill-list]").count():  # a follow-up instead of skills
-            step(f"maya goal follow-up: {p.inner_text('#career-result')[:300]!r}")
-            type_into("#career-follow-up-answer", "Analytics on patient and hospital data.")
-            r.wait_span(lambda: p.click("[data-testid=career-follow-up-submit]"),
-                        lambda: p.wait_for_selector("#career-result [data-testid=skill-list]", timeout=LONG))
+        model_step("[data-testid=career-submit]", "#career-result", "[data-testid=career-skills]")
+        answer_follow_ups("Analytics on patient and hospital data.")
         r.glide("#career-result ul", 1.2)
         r.hold("c5")
 
@@ -199,18 +230,8 @@ def main() -> None:
         r.chapter("c15")
         go("/career")
         type_into("#career-goal", "product manager for AI products")
-        r.wait_span(lambda: p.click("[data-testid=career-submit]"),
-                    lambda: p.wait_for_selector("#career-result [data-testid=career-skills]", timeout=LONG))
-        for _ in range(3):  # answer follow-ups until skills are mapped
-            if p.locator("#career-result [data-testid=skill-list]").count():
-                break
-            step(f"daniel follow-up: {p.inner_text('#career-result')[:300]!r}")
-            r.glide("#career-follow-up-answer", 0.8)
-            type_into("#career-follow-up-answer", FOLLOW_UP)
-            r.wait_span(lambda: p.click("[data-testid=career-follow-up-submit]"),
-                        lambda: p.wait_for_selector(
-                            "#career-result [data-testid=skill-list], #career-result [data-testid=career-follow-up-form]",
-                            timeout=LONG))
+        model_step("[data-testid=career-submit]", "#career-result", "[data-testid=career-skills]")
+        answer_follow_ups(FOLLOW_UP)
         step(f"daniel skills: {p.inner_text('#career-result')[:300]!r}")
         r.glide("#career-result ul", 1.0)
         r.hold("c15")
@@ -218,9 +239,7 @@ def main() -> None:
         r.chapter("c16")
         r.glide("[data-testid=career-compare-form]", 1.0)
         type_into("#career-comparison-list", "AI product manager\nData scientist\nUX researcher")
-        r.wait_span(lambda: p.click("[data-testid=career-compare-submit]"),
-                    lambda: p.wait_for_selector("#comparison-result [data-testid=career-comparison], #comparison-result [role=alert]",
-                                                timeout=LONG))
+        model_step("[data-testid=career-compare-submit]", "#comparison-result", "[data-testid=career-comparison]")
         r.glide("#comparison-result", 1.5)
         step(f"compare: {p.inner_text('#comparison-result')[:300]!r}")
         r.hold("c16")

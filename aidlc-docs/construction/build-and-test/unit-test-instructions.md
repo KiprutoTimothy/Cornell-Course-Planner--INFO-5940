@@ -21,7 +21,7 @@ HYPOTHESIS_PROFILE=ci uv run pytest -m "not llm" \
   --cov=course_planner --cov-report=term --cov-fail-under=70 -q
 ```
 
-The verified result on 2026-12-16 was 336 passed, 0 failed, with 95.42% total coverage. The LLM-marked tests are excluded because they require a running local model and U4 implementation.
+The verified result on 2026-12-17 was 573 passed, 0 failed, 3 deselected, with 94.4% total coverage. The 3 deselected tests carry the `llm` marker: they need a running local model (`uv run pytest -m llm`).
 
 ## Coverage floors
 
@@ -33,4 +33,4 @@ uv run coverage report --fail-under=90 --include='src/course_planner/prereq/*'
 uv run coverage report --fail-under=90 --include='src/course_planner/planner/*'
 ```
 
-The verified coverage was 91% for catalog, 99% for prerequisites, and 98% for planner.
+The verified coverage (2026-12-17) was 92% for catalog, 99% for prerequisites, and 98% for planner.

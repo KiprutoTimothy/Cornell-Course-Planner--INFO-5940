@@ -3,7 +3,7 @@
 **Stage**: CONSTRUCTION - Code Generation
 **Unit**: U5 Web and Evaluation
 **Owner**: Member 5 (Erick)
-**Status**: U5-owned fake-backed implementation is complete. Real U4 integration, outcome evaluation, and specified manual laptop drills remain pending.
+**Status**: Complete. The sections below record U5 as it stood at its own Code Generation, when the app ran only on fakes. **Update 2026-12-17:** the served app now runs on the real U1 to U4 services by default (`web/main.py`, `web/real_services.py`, `web/composition.py`), and `COURSE_PLANNER_FAKE_SERVICES=1` serves the fake app. The live evaluation and DR-1 to DR-8 have been run. Still open: the dependency-audit disposition (D-4) and the human keyboard and screen-reader review (D-5). See [build-and-test-summary.md](../../build-and-test/build-and-test-summary.md).
 
 ## Created
 
@@ -19,8 +19,10 @@
 
 ## Incomplete
 
-- Integrate U4's real services and complete model/catalog startup health checks. No U4 agent/service implementation is present in this checkout.
-- Run both MVP journeys and the five outcome metrics against the real services; current fixture output is not a quality evaluation.
-- Resolve eight reported upstream advisories (four ChromaDB, four orjson; no fix versions reported) before the CI dependency audit can pass.
-- Run DR-1 through DR-8 where applicable on the team's supported laptops. Model-dependent drills require U4.
-- Perform human keyboard and screen-reader review; automated tests verify labels, native controls, live regions, and focus styling only.
+Status as of 2026-12-17 is in brackets.
+
+- Integrate U4's real services and complete model/catalog startup health checks. [Done: real services are the default; deep health checks the model, SQLite and Chroma.]
+- Run both MVP journeys and the five outcome metrics against the real services. [Live evaluation run: NFR-2.1 to 2.3 pass; first-plan time fails (D-1); coverage needs a live rerun (D-2); relevance not measured (D-3).]
+- Resolve eight reported upstream advisories (four ChromaDB, four orjson; no fix versions reported) before the CI dependency audit can pass. [Open: D-4; disposition proposed, awaiting team approval.]
+- Run DR-1 through DR-8 where applicable on the team's supported laptops. [Done: all pass.]
+- Perform human keyboard and screen-reader review; automated tests verify labels, native controls, live regions, and focus styling only. [Open: D-5.]

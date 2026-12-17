@@ -45,5 +45,5 @@ Re-run on 2026-12-17: the same eight findings, none with a fix version. `chromad
 ## Manual review still needed
 
 - Review keyboard navigation and perform a human screen-reader pass.
-- DR-1 to DR-4, DR-7 and DR-8 run automatically in `tests/integration/test_resiliency_drills.py` (real services, scripted model). DR-5 (index rebuild) is a timed manual drill; DR-6 (container restart) needs Docker on the supported laptop.
+- DR-1 to DR-4, DR-7 and DR-8 run automatically in `tests/integration/test_resiliency_drills.py` (real services, scripted model). DR-5 (index rebuild, timed) and DR-6 (container restart) are manual; both passed on 2026-12-17 (see build-and-test-summary.md). Repeat them after a change to the index build or the container setup.
 - Re-run this audit after any dependency change.

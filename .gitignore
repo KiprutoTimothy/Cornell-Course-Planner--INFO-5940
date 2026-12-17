@@ -27,3 +27,9 @@ htmlcov/
 data/index/
 logs/
 scratch/
+
+# Demo video renders (demo-video skill)
+demo/out/
+demo/*.mp4
+demo/*.gif
+demo/*.srt

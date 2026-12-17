@@ -9,7 +9,9 @@ from course_planner.agent.graph import (
     after_fix,
     after_validate,
     build_proposal,
+    bundle_explanation,
     check_explanation,
+    needed_for,
     pick_courses,
     skills_by_code,
     template_explanation,
@@ -170,6 +172,23 @@ def test_graph_template_explanation_names_skills_career_and_verdict() -> None:
     text = template_explanation(taken_course("CS 2800", "discrete logic proofs"), "Data Analyst")
     assert "CS 2800" in text and "discrete logic proofs" in text and "Data Analyst" in text
     assert "not checked" in text and len(text) <= 400
+
+
+def test_graph_needed_for_names_the_courses_whose_rules_need_the_code() -> None:
+    planned = ["CS 2110", "CS 2800", "CS 3110", "INFO 2950", "STSCI 2150"]
+    assert needed_for("CS 2800", planned, CATALOG) == ["prerequisite for CS 3110"]
+    assert needed_for("STSCI 2150", planned, CATALOG) == ["corequisite for INFO 2950"]
+    assert needed_for("CS 3110", planned, CATALOG) == []
+
+
+def test_graph_bundle_explanation_names_the_needing_course_and_verdict() -> None:
+    course = PlannedCourse(code="STSCI 2150", credits=4, credits_min=4, credits_max=4)
+    text = bundle_explanation(course, ["corequisite for INFO 2950"])
+    assert (
+        text
+        == "STSCI 2150 is in the plan as the corequisite for INFO 2950. Prerequisites: not checked."
+    )
+    assert "a course in your plan" in bundle_explanation(course, [])
 
 
 def test_graph_skills_by_code_maps_recommendations_to_skills() -> None:

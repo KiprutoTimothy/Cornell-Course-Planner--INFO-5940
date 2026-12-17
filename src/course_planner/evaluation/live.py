@@ -31,8 +31,10 @@ class ProfileResult:
     valid: bool | None = None
     shown_codes: list[str] = field(default_factory=list)
     unknown_shown: list[str] = field(default_factory=list)
-    courses: int = 0
+    courses: int = 0  # recommended courses in the plan (NFR-2.4 counts recommendations)
     covered: int = 0
+    added: int = 0  # prerequisite or corequisite courses added to a bundle (no mapped skill)
+    added_explained: int = 0  # of those, with a verdict and an explanation
     top5: list[str] = field(default_factory=list)
 
 
@@ -54,8 +56,14 @@ class LiveResult:
         return 100.0 * sum(bool(p.valid) for p in plans) / len(plans) if plans else None
 
     def coverage_percent(self) -> float | None:
+        """NFR-2.4: recommended courses in the plan that name a mapped skill and show status."""
         total = sum(p.courses for p in self.plans)
         return 100.0 * sum(p.covered for p in self.plans) / total if total else None
+
+    def added_percent(self) -> float | None:
+        """Bundle members (not recommendations) with a prerequisite status and an explanation."""
+        total = sum(p.added for p in self.plans)
+        return 100.0 * sum(p.added_explained for p in self.plans) / total if total else None
 
     def median_seconds(self) -> float | None:
         times = [p.seconds for p in self.plans if p.seconds is not None]
@@ -64,9 +72,9 @@ class LiveResult:
     def markdown(self) -> str:
         lines = [
             "\n## Live run per profile\n",
-            "| Profile | Outcome | First plan (s) | Valid | Courses explained "
-            "| Shown codes not in catalog |",
-            "|---|---|---|---|---|---|",
+            "| Profile | Outcome | First plan (s) | Valid | Recommendations explained "
+            "| Added prerequisites explained | Shown codes not in catalog |",
+            "|---|---|---|---|---|---|---|",
         ]
         for p in self.profiles:
             seconds = f"{p.seconds:.1f}" if p.seconds is not None else "-"
@@ -74,8 +82,14 @@ class LiveResult:
             unknown = ", ".join(p.unknown_shown) or "0"
             lines.append(
                 f"| {p.profile_id} | {p.outcome} | {seconds} | {valid} | "
-                f"{p.covered}/{p.courses} | {unknown} |"
+                f"{p.covered}/{p.courses} | {p.added_explained}/{p.added} | {unknown} |"
             )
+        added = self.added_percent()
+        lines.append(
+            "\nAdded prerequisites and corequisites with a status and an explanation: "
+            f"{'n/a' if added is None else f'{added:.1f}%'} (not recommendations, so not in "
+            "NFR-2.4 coverage)\n"
+        )
         lines.append(
             f"\nFabricated codes caught and removed by grounding: {self.fabrications_dropped}\n"
         )
@@ -131,7 +145,9 @@ async def run_profile(core: Core, p: EvaluationProfile) -> ProfileResult:
         return ProfileResult(p.profile_id, "conflict", seconds=seconds)
     assert s.profile is not None
     plan = view.plan
-    planned = [c for t in plan.ordered_terms() for c in plan.terms[t]]
+    planned = [c for t in plan.ordered_terms() for c in plan.terms[t] if not c.fixed]
+    recommended = [c for c in planned if c.skills]  # skills come from the ranked list only
+    added = [c for c in planned if not c.skills]
     shown = plan.codes() + [r.code for r in view.recommendations]
     return ProfileResult(
         p.profile_id,
@@ -140,10 +156,14 @@ async def run_profile(core: Core, p: EvaluationProfile) -> ProfileResult:
         valid=validate_plan(plan, s.profile, core.catalog) == [],
         shown_codes=shown,
         unknown_shown=sorted({c for c in shown if not core.catalog.has_course(c)}),
-        courses=len(planned),
+        courses=len(recommended),
         covered=sum(
-            bool(c.skills) and c.verdict is not None and bool(c.explanation) for c in planned
+            c.verdict is not None
+            and any(skill.lower() in c.explanation.lower() for skill in c.skills)
+            for c in recommended
         ),
+        added=len(added),
+        added_explained=sum(c.verdict is not None and bool(c.explanation) for c in added),
         top5=[r.code for r in view.recommendations[:5]],
     )
 

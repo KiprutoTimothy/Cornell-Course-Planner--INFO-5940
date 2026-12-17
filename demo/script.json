@@ -1,0 +1,30 @@
+{
+ "output": "course_planner_demo.mp4",
+ "workdir": "out",
+ "speed": 1.0,
+ "wait_speed": 5,
+ "voice": "af_heart",
+ "segments": [
+  {"id": "c1", "caption": "Cornell Course Planner", "text": "Picking courses at Cornell means juggling prerequisites, offering terms and credit limits. And the hardest question is usually: which courses actually get me to the job I want? This planner answers that, using only real courses from the Cornell catalog."},
+  {"id": "c2", "caption": "What it does", "text": "You describe your background and a career goal. The planner turns the goal into skills, searches nine hundred real Cornell courses across eight subjects, checks every prerequisite with deterministic rules, and lays out a semester-by-semester plan. A local language model helps along the way, but it never gets the last word on what's real."},
+  {"id": "c3", "caption": "Journey 1: Maya's profile", "text": "Meet Maya, an Information Science junior graduating in Fall 2028. She enters her program, her credit range of twelve to seventeen, and the courses she's completed. The app never asks for her name, NetID or email, and everything stays on her laptop."},
+  {"id": "c4", "caption": "Constraints", "text": "She can also set constraints: interests to lean toward, topics to avoid, courses she's already committed to, and terms she can't take classes. She adds health data as an interest."},
+  {"id": "c5", "caption": "Career goal to skills", "text": "She types her goal: data scientist at a hospital or health tech company. In seconds, the planner maps it to about ten skills, from statistical modeling to data cleaning, and marks the ones her completed courses already cover."},
+  {"id": "c6", "caption": "You stay in control", "text": "The skill list is hers to edit. She swaps one out for survey methods, and every recommendation from here on follows her edited list, not the model's first guess."},
+  {"id": "c7", "caption": "A grounded plan", "text": "She asks for a plan. The planner ranks candidate courses by the skills they cover, picks a full-time load, has the model propose terms, then validates every placement. If anything breaks a rule, a deterministic fixer repairs it, and tells her exactly what moved."},
+  {"id": "c8", "caption": "Every course explained", "text": "Each course shows the skills it builds, a short explanation tied to her goal, its prerequisite status, and whether it's actually offered in that kind of term. Courses with an uncertain offering are flagged, and each links to the official Class Roster."},
+  {"id": "c9", "caption": "Prerequisites, honestly", "text": "Some prerequisite text is too vague to verify automatically. Instead of guessing, the planner marks it Needs review and turns it into a checklist."},
+  {"id": "c10", "caption": "Confirm what you've done", "text": "Maya confirms the parts she's already satisfied. The verdict updates on the spot, and her confirmations are saved for the rest of the session."},
+  {"id": "c11", "caption": "Plans change", "text": "Then plans change. Maya will be abroad in Fall 2027. She marks that term unavailable and re-plans. Her courses move to the semesters she's on campus, with prerequisites re-checked along the way."},
+  {"id": "c12", "caption": "Ask in plain English", "text": "She can also just ask. Do I meet the prerequisites for CS 4780? The answer comes from the same rule engine the plan uses, so chat and plan never disagree."},
+  {"id": "c13", "caption": "Take it to your advisor", "text": "When she's happy, she exports the plan as Markdown, ready to bring to her advisor."},
+  {"id": "c14", "caption": "Journey 2: Daniel, MPS", "text": "Daniel is a master's student coming from economics, aiming for product management on AI products. He has intro statistics and one Python course."},
+  {"id": "c15", "caption": "Broad goals get a follow-up", "text": "His goal is broad: product manager for AI products. So the planner asks a follow-up and suggests specific careers. He answers in his own words."},
+  {"id": "c16", "caption": "Compare careers", "text": "Not sure which path fits? He compares careers side by side and sees the skills they share and where they differ, before committing to a plan."},
+  {"id": "c17", "caption": "Master's-level courses", "text": "Because Daniel is a master's student, the planner searches graduate-level courses, and courses whose prerequisites he hasn't met are marked Not met, with the missing courses named."},
+  {"id": "c18", "caption": "Conflicts need a decision", "text": "When his constraints can't all be met, the planner doesn't quietly break a rule. It explains the conflict and lets him choose: more credits, fewer courses, or another semester."},
+  {"id": "c19", "caption": "Ask why", "text": "He asks why each course matters. The answers cite the skills each course builds, and any course code the model invents is caught and removed before he sees it."},
+  {"id": "c20", "caption": "Checked and measured", "text": "Under the hood, health checks watch the model, the catalog database and the search index. On ten evaluation profiles, every plan passed validation, prerequisite verdicts matched the reviewed labels on all forty test cases, and no invented course ever reached a student."},
+  {"id": "c21", "caption": "Built to be trusted", "text": "Real catalog data, deterministic prerequisite checks, and a local model. A plan Maya or Daniel can bring straight to their advisor."}
+ ]
+}

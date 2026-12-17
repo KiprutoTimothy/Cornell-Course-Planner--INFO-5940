@@ -50,7 +50,7 @@ Still not measured against a live model and the full roster index:
 
 **Real catalog**: `ingest_roster.py` (32 rosters: 4 terms, 8 subjects) gives 928 courses; new `scripts/parse_rules.py` stores 561 rules (277 pattern-verified, 284 unverified, shown as "Needs review"). The optional two-pass LLM parse was not run in full: with thinking on, `qwen3:8b` exceeds the 60 s call timeout on this laptop, and without it a full pass would take hours.
 
-**Defects found on real data and fixed** (owners to review): U1 terms endpoint (`/config/rosters.json`), U1 response shapes (`data.classes`), U1 mapping of real class records and merge of a course across terms, U1 fastembed output passed to Chroma (`catalog/embedding.py`), U1 FTS5 query syntax (`fts_query`), U1 Chroma level filter; U4 `RuleDraft` untagged leaves; adapter normalizes course codes for U4.
+**Defects found on real data and fixed** (reviewed and approved 2026-12-17: Addis for U1, Revanth for U4): U1 terms endpoint (`/config/rosters.json`), U1 response shapes (`data.classes`), U1 mapping of real class records and merge of a course across terms, U1 fastembed output passed to Chroma (`catalog/embedding.py`), U1 FTS5 query syntax (`fts_query`), U1 Chroma level filter; U4 `RuleDraft` untagged leaves; adapter normalizes course codes for U4.
 
 **Live evaluation** (`run_evaluation.py --live`, `qwen3:8b`, report `evaluation/reports/evaluation-2026-12-17-live.md`):
 
@@ -98,3 +98,32 @@ U4 BR-PLN-11 added (re-pick when courses cannot be placed; taken courses block o
 | Median first-plan time | about 117 s | 159 s | 151 s | under 90 s (NFR-1.1) |
 
 Still open: explanation coverage (the model skips some courses in its one explanation call; 12 of 189 courses unexplained across 6 profiles) and first-plan time. Full suite: 569 passed.
+
+### Explanation coverage diagnosis (2026-12-17)
+
+The uncovered courses are prerequisite or corequisite courses that the picker adds to a bundle (BR-PLN-4): MATH 2940 (corequisite of ECE 2720), INFO 5410 (prerequisite of INFO 5430), CS 1110, MATH 1920, INFO 2310, CS 5320. They are not ranked recommendations, so they have no mapped skill. Each one still has a prerequisite verdict and an explanation. This was confirmed on a live rerun of P1 and P2 and on 6 saved sessions. The 04:00 report run did not save per-course data, so its 12 courses are inferred from this pattern. NFR-2.4 covers *recommendations*. The proposed fix (not yet made) measures coverage over recommended courses and reports bundle members separately, with an explanation that names the course that needs them.
+
+### Explanation coverage fix (2026-12-17)
+
+- **U4** (`agent/graph.py`, BR-PLN-8 updated; owner Revanth to review): a non-fixed course with no mapped skill is left out of the LLM explanation call. Code explains it as the prerequisite or corequisite for the planned course whose rule names it, together with its verdict (for example: "MATH 2940 is in the plan as the corequisite for ECE 2720. Prerequisites: Met.").
+- **Metric** (`evaluation/live.py`): NFR-2.4 coverage now counts recommended courses (non-fixed and skill-mapped). A course counts as covered when it has a verdict and its explanation names a mapped skill. Added bundle members get their own column and are not counted as recommendations.
+- **Tests**: 4 new tests. Full suite: 573 passed, 3 deselected. `ruff check src tests scripts`, CI-scoped format and `mypy src` are clean.
+- **Offline check** on 6 saved sessions: each of the 11 added courses is named as the prerequisite or corequisite of a planned course.
+- **Live rerun: not done.** The laptop GPU failed ("GPU is lost. Reboot the system to recover this GPU"), so Ollama runs on the CPU and every call exceeds the 60 s timeout. Three rerun attempts failed. The first two did not override `.env`'s Docker host name (`LLM_BASE_URL` must be `http://localhost:11434/v1` outside Docker). The third failed because of the GPU. The last valid live report (04:00, 10 of 10 plans) is kept. Under the new metric, that run's coverage would be 177 of 177 recommendations, but only if all 12 uncovered courses were bundle members, as the diagnosis indicates. This figure is inferred, not measured.
+
+## Stage closure (2026-12-17, decision: close with known deviations)
+
+Build and Test is closed. The automated build, unit, integration, property-based, security and resiliency checks pass. The live run met NFR-2.1, NFR-2.2 and NFR-2.3. The items below are known deviations, each with an owner. They are not passes.
+
+| # | Item | Status | Owner |
+|---|---|---|---|
+| D-1 | First-plan time (NFR-1.1): median 151 s against a target under 90 s | Fail; known deviation on this laptop with `qwen3:8b` | Team |
+| D-2 | Explanation coverage (NFR-2.4) on a live run with the new metric | Fix made and checked offline; live rerun needs a reboot (GPU lost) | Timothy |
+| D-3 | Recommendation relevance (NFR-2.5) | Not measured; form in `evaluation/reports/relevance-review-2026-12-17.md` | 2 team reviewers |
+| D-4 | Dependency-audit disposition (8 ChromaDB/orjson findings) | Proposed in security-test-instructions.md, awaiting team approval; CI audit job fails until then | Team |
+| D-5 | Human keyboard and screen-reader review | Not done | Erick with the team |
+| D-6 | GitHub Actions run on GitHub | Not run (changes not pushed) | Team |
+| D-7 | Owner review of the BR-PLN-8 change | Pending | Revanth |
+| D-8 | `demo/record.py` (untracked, not from this workflow) fails `ruff check .` (11 E501) | Fix it before committing `demo/`, or CI lint fails | Author of `demo/` |
+
+**Ready for Operations**: Yes, with deviations D-1 to D-8 open. Operations is a placeholder stage in this workflow.

@@ -783,3 +783,76 @@ next we wil need to check - Open units-of-work.md and you'll find details there 
 **Context**: CONSTRUCTION - Build and Test
 
 ---
+
+## Build and Test - Owner Reviews and Explanation Coverage
+**Timestamp**: 2026-12-17T04:32:35Z
+**User Input**: "The reviews have been done by Revanth and Addis and approved. Find the 12 courses counted as unexplained in src/course_planner/evaluation/live.py. check whether they are prerequisite or corequisite courses pulled into bundles. If so propose a fix that matches nfr-2.4's wording."
+**AI Response**: "Recording owner approvals (Revanth: U4 BR-PLN-4 and BR-PLN-11; Addis: U1 changes). Investigating the 12 unexplained courses."
+**Context**: CONSTRUCTION - Build and Test
+
+---
+
+## Build and Test - Explanation Coverage Diagnosis
+**Timestamp**: 2026-12-17T05:05:00Z
+**User Input**: "finish up the ai-dlc build and test"
+**AI Response**: "Resumed the explanation-coverage investigation. Cause confirmed: the uncovered courses are prerequisite or corequisite bundle members added by pick_courses (BR-PLN-4), not ranked recommendations, so skills_by_code gives them no mapped skill; each still has a verdict and a (template) explanation. Evidence: live rerun of P1 and P2 (MATH 2940, corequisite of ECE 2720; INFO 5410, prerequisite of INFO 5430) and the 6 saved sessions (CS 1110, INFO 2310, CS 5320, INFO 5410, MATH 1920, MATH 2940; all bundle members). The exact 12 courses from the 04:00 report run were not saved per course, so they are inferred from the same pattern, not listed one by one. Proposed fix (not made): NFR-2.4 says '100% of recommendations name at least one mapped skill and show prerequisite status', so live.py should measure coverage over recommended courses in the plan and report bundle members separately; U4 should explain a bundle member as needed for the course that requires it, instead of the template's 'builds your mapped skills'. Awaiting the user's decision, along with the open items that need people (relevance review, accessibility review, audit disposition, GitHub CI, first-plan time)."
+**Context**: CONSTRUCTION - Build and Test, explanation coverage
+
+---
+
+## Build and Test - Coverage Fix and Stage Closure Decision
+**Timestamp**: 2026-12-17T05:08:00Z
+**User Input**: "Coverage fix: Metric + explanation (Recommended). Close stage: Close with deviations (Recommended)."
+**AI Response**: "Implementing: live.py measures NFR-2.4 over recommended courses and reports bundle members separately; U4 explains a bundle member as needed for the course that requires it (BR-PLN-8 updated). Then tests and a live rerun, then closing Build and Test with the open items recorded as known deviations."
+**Context**: CONSTRUCTION - Build and Test, decision
+
+---
+
+## Build and Test - Explanation Coverage Fix
+**Timestamp**: 2026-12-17T05:30:00Z
+**User Input**: "(none; implementing the approved fix)"
+**AI Response**: "U4 graph.py: new needed_for and bundle_explanation; the explain node leaves skill-less non-fixed courses out of the LLM call and explains them as the prerequisite or corequisite for the planned course that needs them (BR-PLN-8 updated; Revanth to review). evaluation/live.py: NFR-2.4 coverage now counts recommended (non-fixed, skill-mapped) courses and checks that the explanation names a mapped skill; added bundle members are reported in their own column. Tests: 2 new in tests/unit/agent/test_graph.py, new tests/unit/evaluation/test_live.py (2). Full suite 573 passed before the mypy fix; after it, agent and evaluation tests 182 passed; mypy src and ruff check src tests clean. ruff check . reports 11 E501 errors in demo/record.py, an untracked file that appeared during this session and was not written by the AI; left untouched. Live evaluation rerun started; previous report copied to the scratchpad."
+**Context**: CONSTRUCTION - Build and Test, defect fix
+
+---
+
+## Build and Test - Live Rerun Failed (Model Unavailable)
+**Timestamp**: 2026-12-17T05:14:00Z
+**User Input**: "(none; background live evaluation completed)"
+**AI Response**: "All 10 profiles failed fast with ModelUnavailableError; nothing measured. Ollama's qwen3:8b showed modified_at 05:07Z, just before the run, and a direct generate call afterward succeeded, so this is likely a transient model reload, possibly by other work on the same Ollama server (untracked demo/ appeared during the session). Restored the previous live report from the scratchpad copy and started one rerun."
+**Context**: CONSTRUCTION - Build and Test, live evaluation
+
+---
+
+## Build and Test - Live Rerun Failure Cause
+**Timestamp**: 2026-12-17T05:20:00Z
+**User Input**: "(none; second rerun failed the same way)"
+**AI Response**: "Correction to the previous entry: not transient. .env sets LLM_BASE_URL=http://host.docker.internal:11434/v1 (Docker host name; unchanged since 20:05), which does not resolve outside Docker; earlier live runs overrode it on the command line and these two reruns did not. Restored the previous live report again and rerun with LLM_BASE_URL=http://localhost:11434/v1. No code or config file changed."
+**Context**: CONSTRUCTION - Build and Test, live evaluation
+
+---
+
+## Build and Test Stage
+**Timestamp**: 2026-12-17T05:55:00Z
+**User Input**: "(none; third rerun completed, failed)"
+**AI Response**: "Third live rerun (localhost URL) failed: calls time out because nvidia-smi reports 'GPU is lost. Reboot the system to recover this GPU', so Ollama runs on the CPU. Restored the 04:00 live report. Offline check on 6 saved sessions: each of 11 added courses is explained by the course that needs it. Full suite 573 passed, 3 deselected; ruff check src tests scripts, CI-scoped format and mypy src clean. Closed Build and Test with known deviations D-1 to D-8 per the user's choice 'Close with deviations'; state updated. Presenting the Build and Test completion message and asking for approval to proceed to Operations."
+**Build Status**: Success
+**Test Status**: Pass (automated); live metrics: NFR-2.1, 2.2, 2.3 pass; NFR-1.1 fail (D-1); NFR-2.4 live rerun pending (D-2); NFR-2.5 not measured (D-3)
+**Files Generated**:
+- build-instructions.md
+- unit-test-instructions.md
+- integration-test-instructions.md
+- performance-test-instructions.md
+- security-test-instructions.md
+- build-and-test-summary.md
+**Context**: CONSTRUCTION - Build and Test, stage completion
+
+---
+
+## Build and Test - Approval
+**Timestamp**: 2026-12-17T05:46:56Z
+**User Input**: "Approve build and test results but don't proceed to operations"
+**AI Response**: "Recorded approval of Build and Test (with known deviations D-1 to D-8). Not proceeding to Operations, per the user's instruction; workflow paused."
+**Context**: CONSTRUCTION - Build and Test, approved; Operations not started
+
+---

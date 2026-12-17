@@ -292,6 +292,28 @@ def template_explanation(course: PlannedCourse, career: str) -> str:
     return f"{course.code} builds {skills} for {career}. Prerequisites: {status}."[:400]
 
 
+def needed_for(code: str, others: Sequence[str], catalog: CatalogReader) -> list[str]:
+    """Planned courses whose prerequisite or corequisite rule names `code` (BR-PLN-8)."""
+    out = []
+    for other in others:
+        if other == code:
+            continue
+        kinds: tuple[Literal["prerequisite", "corequisite"], ...] = ("prerequisite", "corequisite")
+        for kind in kinds:
+            stored = catalog.get_rule(other, kind)
+            if code in rule_codes(stored.rule if stored else None):
+                out.append(f"{kind} for {other}")
+                break
+    return out
+
+
+def bundle_explanation(course: PlannedCourse, needed: Sequence[str]) -> str:
+    """BR-PLN-8: a course added to a bundle has no mapped skill; say which course needs it."""
+    status = course.verdict.status.value if course.verdict else "not checked"
+    why = ", ".join(needed) if needed else "a course in your plan"
+    return f"{course.code} is in the plan as the {why}. Prerequisites: {status}."[:400]
+
+
 def check_explanation(text: str, course: PlannedCourse, grounding: GroundingPort) -> str | None:
     """BR-PLN-8: names a mapped skill; other course codes are grounded and unknown ones removed."""
     others = [c for c in _CODE_IN_TEXT.findall(text) if c != course.code]
@@ -404,38 +426,39 @@ def build_planning_graph(
     async def explain(state: PlanningState) -> PlanningState:
         profile, career = state["profile"], state.get("career", "your career")
         plan = annotate_plan(state["proposal"], profile, catalog)
-        courses = [c for t in plan.ordered_terms() for c in plan.terms[t]]
+        all_courses = [c for t in plan.ordered_terms() for c in plan.terms[t]]
+        codes = [c.code for c in all_courses]
+        # Courses with no mapped skill (bundle members) skip the LLM call: BR-PLN-8 would
+        # reject any text for them, since it must name a mapped skill.
+        courses = [c for c in all_courses if c.skills]
         texts: dict[str, str] = {}
-        try:
-            batch = await gateway.structured(
-                load_prompt("explain_courses"),
-                {
-                    "career": career,
-                    "courses": "\n".join(
-                        f"{c.code} | {_title(c.code, catalog)} | skills: {', '.join(c.skills)}"
-                        f" | prerequisites: {c.verdict.status.value if c.verdict else 'n/a'}"
-                        for c in courses
-                    ),
-                },
-                ExplanationBatch,
-            )
-            texts = {item.code: item.text for item in batch.items}
-        except (ModelOutputError, ModelUnavailableError):
-            texts = {}  # BR-PLN-9: degrade to templates, never fail the plan
-        explained = {
-            term: [
-                c.model_copy(
-                    update={
-                        "explanation": (
-                            check_explanation(texts[c.code], c, deps.grounding)
-                            if c.code in texts
-                            else None
-                        )
-                        or template_explanation(c, career)
-                    }
+
+        def text_for(c: PlannedCourse) -> str:
+            if not c.skills and not c.fixed:
+                return bundle_explanation(c, needed_for(c.code, codes, catalog))
+            text = texts.get(c.code)
+            checked = check_explanation(text, c, deps.grounding) if text is not None else None
+            return checked or template_explanation(c, career)
+
+        if courses:
+            try:
+                batch = await gateway.structured(
+                    load_prompt("explain_courses"),
+                    {
+                        "career": career,
+                        "courses": "\n".join(
+                            f"{c.code} | {_title(c.code, catalog)} | skills: {', '.join(c.skills)}"
+                            f" | prerequisites: {c.verdict.status.value if c.verdict else 'n/a'}"
+                            for c in courses
+                        ),
+                    },
+                    ExplanationBatch,
                 )
-                for c in plan.terms[term]
-            ]
+                texts = {item.code: item.text for item in batch.items}
+            except (ModelOutputError, ModelUnavailableError):
+                texts = {}  # BR-PLN-9: degrade to templates, never fail the plan
+        explained = {
+            term: [c.model_copy(update={"explanation": text_for(c)}) for c in plan.terms[term]]
             for term in plan.ordered_terms()
         }
         return {"plan": Plan(terms=explained)}
